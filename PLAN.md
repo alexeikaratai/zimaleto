@@ -36,6 +36,7 @@ Versions are the latest on the public npm registry as of 2026-11-08 and are neve
 | UI | React / React DOM | 19.3.x | wrapper peer: `^19` |
 | Types | @types/react / @types/react-dom / @types/node | 19.3.x / 19.3.x / 26.6.x | React ships without types; Node types are for the `dist` tests, which read the built files |
 | Playground | Vite + @vitejs/plugin-react | 8.3.x / 6.2.x | also deployed as the demo on GitHub Pages |
+| Playground: share link | zod (`zod/mini`) | 4.6.x | checks the values a share link brings in; only the playground uses it |
 | Example app | Next.js | 16.4.x | the App Router example; `next build` type-checks with TypeScript 7 |
 | Tests | **Vitest** + @vitest/ui | 5.1.x | single test runner for every package; the UI backs `pnpm test:ui`; see §8 |
 | Tests: coverage | @vitest/coverage-v8 | 5.1.x | thresholds enforced in CI |
@@ -135,6 +136,8 @@ zimaleto/
 │     │  ├─ controls/          # the side panel: one file per section, and a folder for each section with several
 │     │  │                     # components: performance/ with its hooks, and shapes/ with the gallery
 │     │  ├─ fields/            # form fields: slider, two-thumb range and its drag, select, switch, color presets
+│     │  ├─ code/              # the code for the snow on show, in React or plain JavaScript, and copying it
+│     │  ├─ share/             # the share link: the hash it writes, and the zod schemas that check what it reads
 │     │  ├─ stage/             # the snow for each target: page, element, own canvas
 │     │  ├─ options/           # the playground's options, shapes, color presets and the presets
 │     │  ├─ performance/       # the measuring code: frame meter, statistics, capacity search, baseline
@@ -504,6 +507,7 @@ The whole playground is tested, components included. The numbers of the performa
 - **Baseline:** the capacity at pixel ratios 1 and 2, then 150, 1,000 and 5,000 flakes at ratio 2.
 - **Options:** shapes with a weight of 0 are left out, the generated crystals share their weight, the gallery labels every shape once, the playground's own fields stay out of the snow options, and the drift fields become a `drift()` ground only while it's on.
 - **Components** (Testing Library): every field reports its value, every section turns its controls into the right option changes, and the sections fold under their titles. The two-thumb range is dragged on a stubbed slider box: a press moves the nearer thumb, the drag keeps that thumb, and when both thumbs meet its direction picks one. `<Snowfall>` and `useSnowfall()` are replaced by fakes that record what they get, since the wrapper has tests of its own and happy-dom has no canvas; the shape gallery draws on a stubbed 2D context.
+- **Code and link:** the code lists only the options that differ from the defaults, in a fixed order, with the imports they use, for each target in React and plain JavaScript. A link carries only the changed options and gives back the state it was made from; a value outside the panel's bounds, one that isn't JSON or a target it doesn't know keeps its default, and the good values of a partly broken link still count. Copying reports success, a refusal, and clears its status.
 - **Hooks** (fake timers): the frame meter refreshes its statistics twice a second while active and clears them when it stops; the baseline run reports its progress, ends with the baseline, puts the pixel-ratio limit back, and stops when asked, when the tab is hidden, when the snow is paused, and on unmount.
 
 ### Build checks (`*.dist.test.ts`)
@@ -637,6 +641,7 @@ Decided on 2026-11-07 unless a row gives another date.
 | Drift budgets (2026-11-18) | `import { createSnow }` may take up to 2.55 KB, within the 2.6 KB allowed for the hook. The script build's budget is 4.3 KB, approved by the owner over the planned 4.2 KB. The drift has its own entry, `import { createSnow, drift }`, at 3.4 KB. |
 | Playground tests (2026-11-14) | The playground's measuring code (`src/performance/`) has Node unit tests held at 100% coverage, because the baseline's numbers decide engine changes. Since M7 the options logic (`src/options/`, without the presets, which are only data) is held to the same, because it splits the crystals' weight. Its components stay without tests. `pnpm test` runs them with the libraries' suites. |
 | Playground panel (2026-11-28) | The panel keeps native form elements, styled to one look: they're accessible and work with the keyboard as they are, and the tests drive them directly. Sections fold as `<details>`, and Performance and Rendering start folded. A range is one slider with two thumbs: two range inputs underneath for the keyboard and screen readers, and a drag on the slider that moves the nearer thumb; when both thumbs meet, the drag's direction picks one. On/off fields are switches. React Hook Form, zod and shadcn/ui were considered and left out for now: the panel has no submit and no errors, no control but the seed can hold an invalid value, and shadcn would bring Tailwind and Radix and replace every field for a mostly visual gain. zod comes with a share link, whose input comes from outside; shadcn can come with a docs site. |
+| Code and share link (2026-11-28) | Below the snow, the playground shows the code for it, in React or plain JavaScript, with only the options that differ from the defaults, and copies it or a link to the setup. The link keeps the changed options in its hash, readable as `#mode=page&count=300`. Its values come from outside, so each one passes a zod schema built from the panel's slider bounds (`OPTION_BOUNDS`, which the sliders use too) before the playground takes it; a value that fails keeps its default. Without the bounds a link could ask for millions of flakes or a pixel ratio that runs out of memory. The playground's picture is a data URL, so the code names a file instead. The schemas use `zod/mini`: the code view, the link and the schemas add 9.5 KB gzip to the demo (80.4 → 89.9 KB), where full zod would add about 30 KB. |
 
 ---
 
