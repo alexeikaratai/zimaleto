@@ -34,7 +34,7 @@ describe("<DriftSection>", () => {
             />,
         );
 
-        fireEvent.click(screen.getByRole("checkbox", { name: "Let the snow pile up" }));
+        fireEvent.click(screen.getByRole("switch", { name: "Let the snow pile up" }));
 
         expect(handleOptionsChange).toHaveBeenCalledWith({ isDrifting: true });
     });

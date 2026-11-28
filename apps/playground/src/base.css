@@ -3,6 +3,7 @@
     --night: #070d1a;
     --panel: rgb(255 255 255 / 4%);
     --line: rgb(255 255 255 / 10%);
+    --line-strong: rgb(255 255 255 / 18%);
     --text: #e8eef7;
     --muted: #8c9bb3;
     --accent: #9ccfff;
@@ -31,4 +32,9 @@ code {
     .layout {
         grid-template-columns: 1fr;
     }
+}
+
+:where(button, select, input, summary):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }

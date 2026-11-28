@@ -34,19 +34,132 @@
 .field-toggle {
     grid-template-columns: auto 1fr;
     align-items: center;
+    column-gap: 10px;
 }
 
 .field-toggle .field-hint {
     grid-column: 2;
 }
 
-input[type="range"],
-input[type="checkbox"] {
-    accent-color: var(--accent);
+/* The thumbs sit on the inputs, the track and its fill underneath; --thumb-size comes from the component. */
+.slider {
+    position: relative;
+    height: var(--thumb-size);
 }
 
-input[type="range"] {
+.slider-track {
+    position: absolute;
+    top: 50%;
+    right: calc(var(--thumb-size) / 2);
+    left: calc(var(--thumb-size) / 2);
+    height: 4px;
+    border-radius: 2px;
+    background: var(--line-strong);
+    translate: 0 -50%;
+}
+
+.slider-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--low) * 100%);
+    right: calc((1 - var(--high)) * 100%);
+    border-radius: inherit;
+    background: var(--accent);
+}
+
+.slider input[type="range"] {
+    position: absolute;
+    inset: 0;
     width: 100%;
+    height: 100%;
+    margin: 0;
+    background: none;
+    cursor: pointer;
+    appearance: none;
+}
+
+.slider input[type="range"]::-webkit-slider-runnable-track {
+    height: 100%;
+    background: none;
+}
+
+.slider input[type="range"]::-moz-range-track {
+    background: none;
+}
+
+.slider input[type="range"]::-webkit-slider-thumb {
+    width: var(--thumb-size);
+    height: var(--thumb-size);
+    box-sizing: border-box;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    background: var(--night);
+    appearance: none;
+}
+
+.slider input[type="range"]::-moz-range-thumb {
+    width: var(--thumb-size);
+    height: var(--thumb-size);
+    box-sizing: border-box;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    background: var(--night);
+}
+
+.slider input[type="range"]:focus-visible {
+    outline: none;
+}
+
+.slider input[type="range"]:hover::-webkit-slider-thumb {
+    box-shadow: 0 0 0 4px rgb(156 207 255 / 20%);
+}
+
+.slider input[type="range"]:hover::-moz-range-thumb {
+    box-shadow: 0 0 0 4px rgb(156 207 255 / 20%);
+}
+
+.slider input[type="range"]:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 4px rgb(156 207 255 / 45%);
+}
+
+.slider input[type="range"]:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 4px rgb(156 207 255 / 45%);
+}
+
+/* The range's area takes the pointer, so one drag can move either thumb; a vertical swipe still scrolls the panel. */
+.slider-range {
+    cursor: pointer;
+    touch-action: pan-y;
+}
+
+.slider-range input[type="range"] {
+    pointer-events: none;
+}
+
+.slider-range input[type="range"]::-webkit-slider-thumb {
+    pointer-events: none;
+}
+
+.slider-range input[type="range"]::-moz-range-thumb {
+    pointer-events: none;
+}
+
+input[role="switch"] {
+    flex: none;
+    width: 32px;
+    height: 18px;
+    margin: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    background: radial-gradient(circle at 8px 50%, var(--muted) 5px, transparent 6px), rgb(255 255 255 / 6%);
+    cursor: pointer;
+    appearance: none;
+}
+
+input[role="switch"]:checked {
+    border-color: var(--accent);
+    background: radial-gradient(circle at calc(100% - 8px) 50%, var(--night) 5px, transparent 6px), var(--accent);
 }
 
 select,
@@ -54,10 +167,30 @@ input[type="number"],
 button {
     font: inherit;
     color: var(--text);
-    background: rgb(255 255 255 / 6%);
+    background-color: rgb(255 255 255 / 6%);
     border: 1px solid var(--line);
     border-radius: 8px;
     padding: 6px 10px;
+}
+
+select:hover,
+input[type="number"]:hover {
+    border-color: var(--line-strong);
+}
+
+/* A chevron of two gradients, so the select looks the same in every browser without an image. */
+select {
+    padding-right: 30px;
+    background-image:
+        linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+        linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position:
+        calc(100% - 16px) 50%,
+        calc(100% - 11px) 50%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+    cursor: pointer;
+    appearance: none;
 }
 
 button {
@@ -65,7 +198,11 @@ button {
 }
 
 button:hover {
-    background: rgb(255 255 255 / 12%);
+    background-color: rgb(255 255 255 / 12%);
+}
+
+button:active {
+    background-color: rgb(255 255 255 / 16%);
 }
 
 .swatches {

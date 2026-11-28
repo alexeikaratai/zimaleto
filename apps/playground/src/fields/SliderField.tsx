@@ -1,4 +1,7 @@
 import { type ChangeEvent, type ReactElement, useId } from "react";
+import { SLIDER_STYLE } from "./constants";
+import { ratioOf } from "./rangeMath";
+import { SliderTrack } from "./SliderTrack";
 
 export type SliderFieldProps = {
     label: string;
@@ -14,6 +17,7 @@ export type SliderFieldProps = {
 export function SliderField({ label, value, min, max, step, unit = "", onChange }: SliderFieldProps): ReactElement {
     const id = useId();
     const valueText = `${value}${unit}`;
+    const fillEnd = ratioOf(value, { min, max, step });
 
     function handleChange(event: ChangeEvent<HTMLInputElement>): void {
         onChange(event.currentTarget.valueAsNumber);
@@ -30,16 +34,25 @@ export function SliderField({ label, value, min, max, step, unit = "", onChange 
                     {valueText}
                 </span>
             </div>
-            <input
-                id={id}
-                type="range"
-                min={min}
-                max={max}
-                step={step}
-                value={value}
-                aria-valuetext={valueText}
-                onChange={handleChange}
-            />
+            <div
+                className="slider"
+                style={SLIDER_STYLE}
+            >
+                <SliderTrack
+                    low={0}
+                    high={fillEnd}
+                />
+                <input
+                    id={id}
+                    type="range"
+                    min={min}
+                    max={max}
+                    step={step}
+                    value={value}
+                    aria-valuetext={valueText}
+                    onChange={handleChange}
+                />
+            </div>
         </div>
     );
 }

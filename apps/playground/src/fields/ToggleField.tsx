@@ -7,7 +7,7 @@ export type ToggleFieldProps = {
     onChange: (checked: boolean) => void;
 };
 
-/** A checkbox with its label, and a hint that describes it. */
+/** An on/off switch with its label, and a hint that describes it. */
 export function ToggleField({ label, checked, hint, onChange }: ToggleFieldProps): ReactElement {
     const id = useId();
     const hintId = hint ? `${id}-hint` : undefined;
@@ -21,7 +21,9 @@ export function ToggleField({ label, checked, hint, onChange }: ToggleFieldProps
             <input
                 id={id}
                 type="checkbox"
+                role="switch"
                 checked={checked}
+                aria-checked={checked}
                 aria-describedby={hintId}
                 onChange={handleChange}
             />
