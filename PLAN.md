@@ -134,7 +134,7 @@ zimaleto/
 │     ├─ src/
 │     │  ├─ controls/          # the side panel: one file per section, and a folder for each section with several
 │     │  │                     # components: performance/ with its hooks, and shapes/ with the gallery
-│     │  ├─ fields/            # form fields: slider, range, select, toggle, color presets
+│     │  ├─ fields/            # form fields: slider, two-thumb range and its drag, select, switch, color presets
 │     │  ├─ stage/             # the snow for each target: page, element, own canvas
 │     │  ├─ options/           # the playground's options, shapes, color presets and the presets
 │     │  ├─ performance/       # the measuring code: frame meter, statistics, capacity search, baseline
@@ -503,7 +503,7 @@ The whole playground is tested, components included. The numbers of the performa
 - **Capacity search** (a simulated device): it measures the display's rate without flakes, finds the capacity to within 10% or 25 flakes, stops at its ceiling, and counts a frame rate under 95% of the display's as dropping.
 - **Baseline:** the capacity at pixel ratios 1 and 2, then 150, 1,000 and 5,000 flakes at ratio 2.
 - **Options:** shapes with a weight of 0 are left out, the generated crystals share their weight, the gallery labels every shape once, the playground's own fields stay out of the snow options, and the drift fields become a `drift()` ground only while it's on.
-- **Components** (Testing Library): every field reports its value, and every section turns its controls into the right option changes. `<Snowfall>` and `useSnowfall()` are replaced by fakes that record what they get, since the wrapper has tests of its own and happy-dom has no canvas; the shape gallery draws on a stubbed 2D context.
+- **Components** (Testing Library): every field reports its value, every section turns its controls into the right option changes, and the sections fold under their titles. The two-thumb range is dragged on a stubbed slider box: a press moves the nearer thumb, the drag keeps that thumb, and when both thumbs meet its direction picks one. `<Snowfall>` and `useSnowfall()` are replaced by fakes that record what they get, since the wrapper has tests of its own and happy-dom has no canvas; the shape gallery draws on a stubbed 2D context.
 - **Hooks** (fake timers): the frame meter refreshes its statistics twice a second while active and clears them when it stops; the baseline run reports its progress, ends with the baseline, puts the pixel-ratio limit back, and stops when asked, when the tab is hidden, when the snow is paused, and on unmount.
 
 ### Build checks (`*.dist.test.ts`)
@@ -636,6 +636,7 @@ Decided on 2026-11-07 unless a row gives another date.
 | Drift look (2026-11-18) | The drift starts empty and builds up. Its body is filled in the snow's first color, because bands in each flake's color made a mosaic of stripes, and the flakes that land are stamped on top in their own colors and shapes. A slow shelter profile shapes it into gentle mounds instead of a flat band. The owner chose the empty start. |
 | Drift budgets (2026-11-18) | `import { createSnow }` may take up to 2.55 KB, within the 2.6 KB allowed for the hook. The script build's budget is 4.3 KB, approved by the owner over the planned 4.2 KB. The drift has its own entry, `import { createSnow, drift }`, at 3.4 KB. |
 | Playground tests (2026-11-14) | The playground's measuring code (`src/performance/`) has Node unit tests held at 100% coverage, because the baseline's numbers decide engine changes. Since M7 the options logic (`src/options/`, without the presets, which are only data) is held to the same, because it splits the crystals' weight. Its components stay without tests. `pnpm test` runs them with the libraries' suites. |
+| Playground panel (2026-11-28) | The panel keeps native form elements, styled to one look: they're accessible and work with the keyboard as they are, and the tests drive them directly. Sections fold as `<details>`, and Performance and Rendering start folded. A range is one slider with two thumbs: two range inputs underneath for the keyboard and screen readers, and a drag on the slider that moves the nearer thumb; when both thumbs meet, the drag's direction picks one. On/off fields are switches. React Hook Form, zod and shadcn/ui were considered and left out for now: the panel has no submit and no errors, no control but the seed can hold an invalid value, and shadcn would bring Tailwind and Radix and replace every field for a mostly visual gain. zod comes with a share link, whose input comes from outside; shadcn can come with a docs site. |
 
 ---
 
