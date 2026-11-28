@@ -88,7 +88,9 @@ jobs:
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
                   name: coverage
-                  path: packages/*/coverage/
+                  path: |
+                      packages/*/coverage/
+                      apps/playground/coverage/
                   if-no-files-found: ignore
 
             - name: Upload screenshots of failed browser tests
@@ -130,10 +132,11 @@ jobs:
               uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
     # The release runs as four jobs, so that no job holds both a token that writes to GitHub and the OIDC token that
-    # stages on npm, and only the stage job builds anything.
+    # stages on npm, and only the stage job builds anything. It doesn't wait for the demo, so a failed Pages deploy
+    # can't hold back a release.
     release-plan:
         name: Release plan
-        needs: deploy
+        needs: test
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         runs-on: ubuntu-latest
         timeout-minutes: 10
