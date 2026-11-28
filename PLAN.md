@@ -29,13 +29,13 @@ Versions are the latest on the public npm registry as of 2026-11-08 and are neve
 | Area | Tool | Version | Notes |
 |---|---|---|---|
 | Runtime (dev) | Node via nvm | **26.13.0 LTS** | `.nvmrc` = `26` |
-| Package manager | pnpm workspaces | 12.18.x | `packageManager` field pins it; `catalog:` keeps shared versions in one place |
+| Package manager | pnpm workspaces | 12.23.x | `packageManager` field pins it; `catalog:` keeps shared versions in one place |
 | Monorepo orchestration | Turborepo | 2.11.x | task graph + local cache |
 | Language | TypeScript | 7.0.x | native compiler; used for type-checking only. 7.0 ships no JS API; nothing in this stack needs one, but Vue and Angular tooling will (§9) |
 | Library build | tsdown (Rolldown) | 0.23.x | successor of tsup; supports TS 7; declarations generated via `isolatedDeclarations` (oxc) |
 | UI | React / React DOM | 19.3.x | wrapper peer: `^19` |
 | Types | @types/react / @types/react-dom / @types/node | 19.3.x / 19.3.x / 26.6.x | React ships without types; Node types are for the `dist` tests, which read the built files |
-| Playground | Vite + @vitejs/plugin-react | 8.3.x / 6.2.x | also deployed as the demo on GitHub Pages |
+| Playground | Vite + @vitejs/plugin-react | 8.4.x / 6.3.x | also deployed as the demo on GitHub Pages |
 | Example app | Next.js | 16.4.x | the App Router example; `next build` type-checks with TypeScript 7 |
 | Tests | **Vitest** + @vitest/ui | 5.1.x | single test runner for every package; the UI backs `pnpm test:ui`; see §8 |
 | Tests: coverage | @vitest/coverage-v8 | 5.1.x | thresholds enforced in CI |
@@ -45,7 +45,7 @@ Versions are the latest on the public npm registry as of 2026-11-08 and are neve
 | Git hooks | husky | 9.1.x | pre-commit runs Biome on staged files |
 | Size budget | size-limit + preset-small-lib | 14.3.x | fails CI if a budget is exceeded |
 | Package checks | publint + @arethetypeswrong/core | 0.3.x / 0.18.x | run by tsdown; they fail CI through `failOnWarn` (§4) |
-| Releases | Changesets + @changesets/changelog-github | 3.0.x / 1.0.x | `changesets/action` v2; npm trusted publishing with staged releases (OIDC, provenance) |
+| Releases | Changesets + @changesets/changelog-github | 3.1.x / 2.0.x | `changesets/action` v2; npm trusted publishing with staged releases (OIDC, provenance) |
 
 ---
 
