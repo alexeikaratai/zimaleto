@@ -53,7 +53,10 @@ export function PerformanceSection({
     }
 
     return (
-        <PanelSection title="Performance">
+        <PanelSection
+            title="Performance"
+            isInitiallyOpen={false}
+        >
             <LiveStatsList
                 live={live}
                 options={options}
