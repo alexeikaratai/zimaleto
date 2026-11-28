@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { RangeField, SliderField } from "../fields";
+import { OPTION_BOUNDS } from "../options";
 import { PanelSection } from "./PanelSection";
 import type { SectionProps } from "./types";
 
@@ -10,45 +11,35 @@ export function MotionSection({ options, onOptionsChange }: SectionProps): React
             <RangeField
                 label="Speed"
                 value={options.speed}
-                min={0}
-                max={400}
-                step={5}
+                {...OPTION_BOUNDS.speed}
                 unit=" px/s"
                 onChange={(speed) => onOptionsChange({ speed })}
             />
             <SliderField
                 label="Wind"
                 value={options.wind}
-                min={-300}
-                max={300}
-                step={5}
+                {...OPTION_BOUNDS.wind}
                 unit=" px/s"
                 onChange={(wind) => onOptionsChange({ wind })}
             />
             <SliderField
                 label="Gusts"
                 value={options.gust}
-                min={0}
-                max={300}
-                step={5}
+                {...OPTION_BOUNDS.gust}
                 unit=" px/s"
                 onChange={(gust) => onOptionsChange({ gust })}
             />
             <RangeField
                 label="Sway"
                 value={options.sway}
-                min={0}
-                max={60}
-                step={1}
+                {...OPTION_BOUNDS.sway}
                 unit=" px"
                 onChange={(sway) => onOptionsChange({ sway })}
             />
             <RangeField
                 label="Rotation"
                 value={options.rotation}
-                min={-360}
-                max={360}
-                step={10}
+                {...OPTION_BOUNDS.rotation}
                 unit="°/s"
                 onChange={(rotation) => onOptionsChange({ rotation })}
             />

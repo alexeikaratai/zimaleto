@@ -40,3 +40,26 @@ export type PlaygroundOptions = {
 
 /** Where the snow goes: over the whole page, inside an element, or onto a canvas. */
 export type TargetMode = "page" | "container" | "canvas";
+
+/** Where a slider starts and ends, and the step its value moves by. */
+export type OptionBounds = {
+    min: number;
+    max: number;
+    step: number;
+};
+
+/** The numeric options the panel sets with a slider: every weight in `shapeWeights` shares `shapeWeight`. */
+export type BoundedOption =
+    | "count"
+    | "density"
+    | "speed"
+    | "wind"
+    | "gust"
+    | "sway"
+    | "rotation"
+    | "size"
+    | "opacity"
+    | "driftDepth"
+    | "driftMelt"
+    | "shapeWeight"
+    | "crystalCount";

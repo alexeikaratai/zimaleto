@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { ColorPresets, RangeField, ToggleField } from "../fields";
+import { OPTION_BOUNDS } from "../options";
 import { PanelSection } from "./PanelSection";
 import type { SectionProps } from "./types";
 
@@ -10,18 +11,14 @@ export function LookSection({ options, onOptionsChange }: SectionProps): ReactEl
             <RangeField
                 label="Size"
                 value={options.size}
-                min={0.5}
-                max={15}
-                step={0.5}
+                {...OPTION_BOUNDS.size}
                 unit=" px"
                 onChange={(size) => onOptionsChange({ size })}
             />
             <RangeField
                 label="Opacity"
                 value={options.opacity}
-                min={0}
-                max={1}
-                step={0.05}
+                {...OPTION_BOUNDS.opacity}
                 onChange={(opacity) => onOptionsChange({ opacity })}
             />
             <ColorPresets

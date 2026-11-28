@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { SliderField, ToggleField } from "../fields";
+import { OPTION_BOUNDS } from "../options";
 import { PanelSection } from "./PanelSection";
 import type { SectionProps } from "./types";
 
@@ -32,18 +33,14 @@ export function DriftSection({ options, onOptionsChange, onRestart }: DriftSecti
             <SliderField
                 label="Depth"
                 value={options.driftDepth}
-                min={10}
-                max={120}
-                step={5}
+                {...OPTION_BOUNDS.driftDepth}
                 unit=" px"
                 onChange={handleDepthChange}
             />
             <SliderField
                 label="Melt"
                 value={options.driftMelt}
-                min={0}
-                max={10}
-                step={0.5}
+                {...OPTION_BOUNDS.driftMelt}
                 unit=" px/s"
                 onChange={handleMeltChange}
             />
