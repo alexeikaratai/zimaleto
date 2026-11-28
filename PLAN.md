@@ -10,7 +10,7 @@ Working rules and code style: [CLAUDE.md](CLAUDE.md).
 
 ## 1. Goals
 
-- **Tiny core.** `@zimaleto/zima`: zero dependencies, SSR-safe, tree-shakeable, **≤ 2.5 KB min+brotli**.
+- **Tiny core.** `@zimaleto/zima`: zero dependencies, SSR-safe, tree-shakeable, **≤ 2.55 KB min+brotli**.
 - **Thin wrappers.** Each framework gets its own small package on top of the core. `@zimaleto/zima-react` adds **≤ 650 B**; `@zimaleto/zima-vue` and `@zimaleto/zima-angular` follow the same pattern later.
 - **Works without a framework.** `createSnow()` with no element puts snow over the whole page, and the same call works from a `<script>` tag through the CDN build.
 - **Configurable flakes.** Count/density, size, fall speed, wind and gusts, sway, rotation, opacity, one color or a list, shape variants (built-in and custom), parallax.
@@ -332,12 +332,12 @@ return <canvas ref={canvasRef} style={{ width: "100%", height: 300 }} />;
 - **Package metadata.** Each package has its own `README.md` and a copy of `LICENSE`, because npm packs only what's inside the package folder. `repository` (with `directory`), `homepage` and `bugs` point to the GitHub repo; npm rejects provenance when `repository.url` doesn't match the repo that publishes.
 - **Core also ships `dist/zimaleto.iife.js`** for `<script>` and CDN use (unpkg, jsDelivr), exposing `window.Zimaleto`. The `unpkg` and `jsdelivr` fields in `package.json` point to it. tsdown builds it from the same entry as a second config, minified and without `Symbol.toStringTag`, and size-limit measures the file as it is (`rolldown: false`).
 - **Size budgets** (size-limit, enforced in CI). A budget is never raised without the owner's approval.
-  - `@zimaleto/zima`, `import { createSnow }` (includes the default `dot`): ≤ 2.55 KB brotli (raised from 2 KB in M2 and 2.5 KB in M8, see §10). It measures 2,509 B since the module layout (2,510 B after M8, where the ground hook took 37 B).
-  - `@zimaleto/zima`, `import { createSnow, drift }`: ≤ 3.4 KB brotli. It measures 3,367 B since the module layout (3,347 B after M8), so the drift costs 858 B where it's imported.
-  - `@zimaleto/zima`, `<script>` build with every export: ≤ 4.3 KB brotli (raised from 3 KB in M7 and 3.5 KB in M8, see §10). It measures 4,253 B since the module layout (4,266 B after M8).
+  - `@zimaleto/zima`, `import { createSnow }` (includes the default `dot`): ≤ 2.55 KB brotli (raised from 2 KB in M2 and 2.5 KB in M8, see §10). It measures 2,510 B as of 2026-11-28, as it did after M8, where the ground hook took 37 B. The module layout and bundler updates move it by a few bytes either way.
+  - `@zimaleto/zima`, `import { createSnow, drift }`: ≤ 3.4 KB brotli. It measures 3,362 B as of 2026-11-28 (3,347 B after M8), so the drift costs 852 B where it's imported.
+  - `@zimaleto/zima`, `<script>` build with every export: ≤ 4.3 KB brotli (raised from 3 KB in M7 and 3.5 KB in M8, see §10). It measures 4,266 B as of 2026-11-28, as it did after M8.
   - `@zimaleto/zima-react`, `import { Snowfall }` excluding core and React: ≤ 650 B brotli (raised from 500 B in M3, see §10). It measures 630 B since the module layout, which moved the prop splitting into `splitProps()` (604 B after M8).
 - **Versioning.** Changesets in **fixed** mode for the `@zimaleto/zima*` packages while on 0.x (the private playground stays out). One version for all packages is simpler for users.
-- **Publishing.** Four jobs at the end of the CI workflow on `main` release the packages. They're split so that no job holds both a token that writes to GitHub and the OIDC token that stages on npm, and only the stage job builds anything:
+- **Publishing.** Four jobs at the end of the CI workflow on `main` release the packages, after the tests and beside the demo's deploy. They're split so that no job holds both a token that writes to GitHub and the OIDC token that stages on npm, and only the stage job builds anything:
   1. **Release plan** runs `scripts/release-plan.sh`. With changesets pending, the mode is `version`. Without changesets, a version that has no git tag yet means `stage`. Otherwise the mode is `none`, as it is for the unreleased `0.0.0`. The tag marks a staged version, because npm doesn't list it until it's approved, so the registry can't tell.
   2. **Version PR** (`version`) opens or updates the "Version Packages" PR with `changesets/action/version`, using the release app's token. `@changesets/changelog-github` writes the changelog with PR links.
   3. **Stage on npm** (`stage`) builds the packages and runs `pnpm stage publish --recursive`. pnpm packs each package, which swaps in `publishConfig.exports` and rewrites `workspace:^` (plain `npm publish` would do neither). It authenticates through npm trusted publishing (GitHub OIDC, `id-token: write`), which adds provenance and needs no `NPM_TOKEN`. Staged publishing can't be batched, so the packages go one by one.
@@ -527,14 +527,14 @@ The whole playground is tested, components included. The numbers of the performa
 
 ### CI
 
-One workflow, `ci.yml`, runs its jobs in a strict order. Each job is a separate check on the PR and starts only after the previous one passes:
+One workflow, `ci.yml`, runs its jobs in a strict order. Each job is a separate check on the PR and starts only after the previous one passes; on `main` the demo and the release both start once the tests pass:
 
 1. **Lint:** `pnpm lint`
 2. **Typecheck:** `pnpm typecheck`
 3. **Build and size:** `pnpm build`, then `pnpm size`
 4. **Test:** installs Chromium (cached by Playwright version), runs `pnpm test` and uploads the coverage reports
 5. **Deploy demo** (`main` only): builds the playground and deploys it to GitHub Pages, with `pages: write` and `id-token: write`
-6. **Release plan**, then **Version PR**, or **Stage on npm** followed by **Tag release** (`main` only): see §7.
+6. **Release plan**, then **Version PR**, or **Stage on npm** followed by **Tag release** (`main` only): see §7. They don't wait for the demo, so a failed Pages deploy can't hold back a release.
 
 A composite action, `.github/actions/setup`, installs pnpm, Node from `.nvmrc` and the dependencies for every job. Every action is pinned to a commit SHA with a version comment, because the deploy job can mint an OIDC token, and Dependabot updates the pins in one grouped PR a month (directories `/` and `/.github/actions/*`). Every job times out after 10 minutes, and checkouts don't keep the token (`persist-credentials: false`). When tests fail, the job uploads the browser tests' failure screenshots from `packages/*/.vitest/`. A new push to a pull request cancels its older run. A run on `main` that has started always finishes, because its last jobs deploy and release; a newer push only replaces one that is still queued.
 
@@ -617,8 +617,9 @@ Decided on 2026-11-07 unless a row gives another date.
 | React size budget (2026-11-08) | `import { Snowfall }` may take up to 650 B brotli instead of 500 B, measured like the core's `import { createSnow }`. Comparing options by value, telling options from canvas attributes, forwarding `ref` and the layout styles need about 590 B. |
 | Core size budget (2026-11-08) | `import { createSnow }` may take up to 2.5 KB brotli instead of 2 KB. The weighted `shapes` option, the sprite cache and image loading add about 300 B, and the M1 engine alone already filled 2 KB. |
 | Code structure (2026-11-08) | Source is grouped into module folders: `engine/`, `options/`, `physics/` and `shapes/` in the core, features in the playground. Files stay under about 300 lines, and tests sit in each module's `__tests__/`, one file per topic. Constants first lived next to the code that used them; since 2026-11-20 they live in each module's `constants.ts` (Module layout). |
-| Module layout (2026-11-20) | Every module folder has an `index.ts` that is its surface for other modules, a `types.ts` and a `constants.ts`, and its code in files of their own; a component's props type stays in the component's file. Code in another module imports through the barrel, files in the same module import each other directly, and a subfolder counts as part of its parent module, which imports it through its barrel. The React wrapper has `components/`, `hooks/` and `options/`. The core's option defaults stay inline in `normalizeOptions()`: they're its one table, and array constants cost bytes in every bundle. The builds bundle into one file, so barrels cost nothing, but the new declaration order moves brotli by a few bytes either way (§7), and `splitProps()` took 26 B of the React wrapper. |
+| Module layout (2026-11-20) | Every module folder has an `index.ts` that is its surface for other modules, a `types.ts` and a `constants.ts` once it has types or constants (no empty files), and its code in files of their own; a component's props type stays in the component's file. Code in another module imports through the barrel, files in the same module import each other directly, and a subfolder counts as part of its parent module, which imports it through its barrel. The React wrapper has `components/`, `hooks/` and `options/`. The core's option defaults stay inline in `normalizeOptions()`: they're its one table, and array constants cost bytes in every bundle. The builds bundle into one file, so barrels cost nothing, but the new declaration order moves brotli by a few bytes either way (§7), and `splitProps()` took 26 B of the React wrapper. |
 | Playground coverage (2026-11-20) | The whole playground is held at 100%, components and hooks included: Testing Library in happy-dom, fakes for `<Snowfall>` and `useSnowfall()`, a stubbed 2D context for the shape gallery, and fake timers for the hooks. Before, only the measuring code and the options logic were covered. |
+| Release beside the demo (2026-11-28) | The release jobs start once the tests pass instead of after the demo's deploy. On 2026-11-22 a GitHub Pages hiccup failed the deploy and held back 0.2.0 until the run was repeated; a re-run also fails while the earlier attempt's `github-pages` artifact exists, so it has to be deleted first. |
 | Paused snow (2026-11-08) | `stop()` and `paused` freeze the snow and keep the last frame on screen at any point, including before the first frame. |
 | Warnings and coverage (2026-11-08) | Lint (`--error-on-warnings`) and the build (`failOnWarn: true`) fail on warnings locally too, so `pnpm verify` matches CI. Coverage thresholds are 100% on all four metrics in both packages. |
 | Action pins (2026-11-09) | Every action is pinned to a commit SHA with a version comment before any job gets `id-token: write`; Dependabot updates the pins monthly in one grouped PR. |
