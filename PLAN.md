@@ -28,7 +28,7 @@ Versions are the latest on the public npm registry as of 2026-11-08 and are neve
 
 | Area | Tool | Version | Notes |
 |---|---|---|---|
-| Runtime (dev) | Node via nvm | **26.13.0 LTS** | `.nvmrc` = `26` |
+| Runtime (dev) | Node via nvm | **26.13.x LTS** | `.nvmrc` = `26` |
 | Package manager | pnpm workspaces | 12.23.x | `packageManager` field pins it; `catalog:` keeps shared versions in one place |
 | Monorepo orchestration | Turborepo | 2.11.x | task graph + local cache |
 | Language | TypeScript | 7.0.x | native compiler; used for type-checking only. 7.0 ships no JS API; nothing in this stack needs one, but Vue and Angular tooling will (§9) |
