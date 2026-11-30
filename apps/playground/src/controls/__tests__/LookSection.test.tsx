@@ -42,7 +42,7 @@ describe("<LookSection>", () => {
     test("turns parallax off", () => {
         const handleOptionsChange = renderLook();
 
-        fireEvent.click(screen.getByRole("checkbox", { name: "Parallax" }));
+        fireEvent.click(screen.getByRole("switch", { name: "Parallax" }));
 
         expect(handleOptionsChange).toHaveBeenCalledWith({ parallax: false });
     });

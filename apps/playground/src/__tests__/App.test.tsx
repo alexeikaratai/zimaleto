@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { App } from "../App";
+import { INITIAL_OPTIONS } from "../options";
 import { stubCanvasContext } from "./support/canvas";
 import { clearRecorded, lastSnowfallProps } from "./support/snowfallFakes";
 
@@ -24,6 +25,18 @@ describe("<App>", () => {
         render(<App />);
 
         expect(screen.getByText(/^<Snowfall \/> fills its parent/)).toBeTruthy();
+    });
+
+    test("starts from a shared link's state", () => {
+        render(<App initialState={{ mode: "page", options: { ...INITIAL_OPTIONS, count: 300 } }} />);
+
+        expect([lastSnowfallProps()?.count, lastSnowfallProps()?.fullscreen]).toStrictEqual([300, true]);
+    });
+
+    test("shows the code for the snow on show", () => {
+        render(<App />);
+
+        expect(screen.getByRole("region", { name: "Code" }).textContent).toContain("<Snowfall />");
     });
 
     test("hands the panel's changes to the snow", () => {

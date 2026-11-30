@@ -22,7 +22,10 @@ export function RenderingSection({ options, onOptionsChange }: SectionProps): Re
     }
 
     return (
-        <PanelSection title="Rendering">
+        <PanelSection
+            title="Rendering"
+            isInitiallyOpen={false}
+        >
             <SelectField
                 label="Frame rate"
                 value={fpsChoice}

@@ -22,10 +22,42 @@
 }
 
 .panel-section {
-    display: grid;
-    gap: 14px;
-    padding: 18px 0;
     border-bottom: 1px solid var(--line);
+}
+
+.panel-section summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 0;
+    border-radius: 6px;
+    cursor: pointer;
+    list-style: none;
+}
+
+/* Safari still draws its own marker unless it's hidden this way. */
+.panel-section summary::-webkit-details-marker {
+    display: none;
+}
+
+.panel-section summary::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    margin-right: 4px;
+    border-right: 2px solid var(--muted);
+    border-bottom: 2px solid var(--muted);
+    rotate: 45deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .panel-section summary::after {
+        transition: rotate 0.15s;
+    }
+}
+
+.panel-section:not([open]) summary::after {
+    rotate: -45deg;
 }
 
 .panel-section h2 {
@@ -35,6 +67,18 @@
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+}
+
+.panel-section summary:hover h2,
+.panel-section summary:hover::after {
+    color: var(--text);
+    border-color: var(--text);
+}
+
+.panel-section-body {
+    display: grid;
+    gap: 14px;
+    padding-bottom: 18px;
 }
 
 .buttons {

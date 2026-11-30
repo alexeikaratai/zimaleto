@@ -1,0 +1,55 @@
+.code-view {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+}
+
+.code-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.code-flavors {
+    display: flex;
+    gap: 4px;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+.code-flavors button {
+    padding: 4px 12px;
+    border-color: transparent;
+    background-color: transparent;
+}
+
+.code-flavors button[aria-pressed="true"] {
+    color: var(--night);
+    background-color: var(--accent);
+}
+
+.code-actions {
+    display: flex;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.code-block {
+    margin: 0;
+    padding: 16px;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgb(0 0 0 / 30%);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+/* Keeps its line when empty, so the layout doesn't jump when a status shows. */
+.code-status {
+    min-height: 1.5em;
+}

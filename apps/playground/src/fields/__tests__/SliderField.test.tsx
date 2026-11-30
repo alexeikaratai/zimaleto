@@ -36,6 +36,25 @@ describe("<SliderField>", () => {
         expect(screen.getByRole("slider", { name: "Density" }).getAttribute("aria-valuetext")).toBe("0.6");
     });
 
+    test("fills the track up to its value", () => {
+        const { container } = render(
+            <SliderField
+                label="Wind"
+                value={150}
+                min={-300}
+                max={300}
+                step={5}
+                onChange={vi.fn()}
+            />,
+        );
+        const fill = container.querySelector<HTMLElement>(".slider-fill");
+
+        expect([fill?.style.getPropertyValue("--low"), fill?.style.getPropertyValue("--high")]).toStrictEqual([
+            "0",
+            "0.75",
+        ]);
+    });
+
     test("reports a new value as a number", () => {
         const handleChange = vi.fn();
         render(

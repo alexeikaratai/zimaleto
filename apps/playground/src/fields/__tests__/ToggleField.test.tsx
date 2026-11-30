@@ -15,9 +15,21 @@ describe("<ToggleField>", () => {
             />,
         );
 
-        fireEvent.click(screen.getByRole("checkbox", { name: "Parallax" }));
+        fireEvent.click(screen.getByRole("switch", { name: "Parallax" }));
 
         expect(handleChange).toHaveBeenCalledWith(false);
+    });
+
+    test("tells screen readers whether it's on", () => {
+        render(
+            <ToggleField
+                label="Parallax"
+                checked
+                onChange={vi.fn()}
+            />,
+        );
+
+        expect(screen.getByRole("switch", { name: "Parallax" }).getAttribute("aria-checked")).toBe("true");
     });
 
     test("describes itself with its hint", () => {
@@ -30,7 +42,7 @@ describe("<ToggleField>", () => {
             />,
         );
 
-        expect(screen.getByRole("checkbox", { name: "Parallax" }).getAttribute("aria-describedby")).toBe(
+        expect(screen.getByRole("switch", { name: "Parallax" }).getAttribute("aria-describedby")).toBe(
             screen.getByText("Bigger flakes look closer.").id,
         );
     });
@@ -44,6 +56,6 @@ describe("<ToggleField>", () => {
             />,
         );
 
-        expect(screen.getByRole("checkbox", { name: "Parallax" }).hasAttribute("aria-describedby")).toBe(false);
+        expect(screen.getByRole("switch", { name: "Parallax" }).hasAttribute("aria-describedby")).toBe(false);
     });
 });

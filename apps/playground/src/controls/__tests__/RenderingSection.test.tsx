@@ -67,7 +67,7 @@ describe("<RenderingSection>", () => {
     test("keeps animating when hidden", () => {
         const handleOptionsChange = renderRendering();
 
-        fireEvent.click(screen.getByRole("checkbox", { name: "Pause when hidden" }));
+        fireEvent.click(screen.getByRole("switch", { name: "Pause when hidden" }));
 
         expect(handleOptionsChange).toHaveBeenCalledWith({ pauseWhenHidden: false });
     });

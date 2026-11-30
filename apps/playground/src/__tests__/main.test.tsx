@@ -14,17 +14,33 @@ beforeEach(() => {
 
 afterEach(() => {
     document.body.replaceChildren();
+    window.location.hash = "";
 });
+
+function addRoot(): HTMLElement {
+    const root = document.createElement("div");
+    root.id = "root";
+    document.body.append(root);
+
+    return root;
+}
 
 describe("main", () => {
     test("renders the playground into #root", async () => {
-        const root = document.createElement("div");
-        root.id = "root";
-        document.body.append(root);
+        const root = addRoot();
 
         await import("../main");
 
         await vi.waitFor(() => expect(root.querySelector(".layout")).not.toBeNull());
+    });
+
+    test("starts from the link in the address bar", async () => {
+        window.location.hash = "#count=300";
+        const root = addRoot();
+
+        await import("../main");
+
+        await vi.waitFor(() => expect(root.querySelector(".code-block")?.textContent).toContain("count={300}"));
     });
 
     test("renders nothing on a page without #root", async () => {
