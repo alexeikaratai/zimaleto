@@ -10,7 +10,7 @@ Read [PLAN.md](PLAN.md) before starting any task. It holds the architecture, the
 
 | Path | Package | What |
 |---|---|---|
-| `packages/zima` | `@zimaleto/zima` | Framework-agnostic core: zero dependencies, ≤ 2.5 KB brotli |
+| `packages/zima` | `@zimaleto/zima` | Framework-agnostic core: zero dependencies, ≤ 2.55 KB brotli |
 | `packages/zima-react` | `@zimaleto/zima-react` | React 19 wrapper, ≤ 650 B on top of the core |
 | `apps/playground` | — | Vite + React app for manual tuning and performance measurements, deployed to GitHub Pages |
 | `examples/vanilla`, `examples/nextjs` | — | Vite without a framework, and the Next.js App Router; built in CI |
@@ -43,8 +43,7 @@ Biome is the only formatter and linter: no Prettier, no ESLint. The settings liv
 - Group code into folders by module, each with one job: the core has `engine/`, `ground/`, `options/`, `physics/` and `shapes/`; the React wrapper has `components/`, `hooks/` and `options/`; and the playground has `controls/`, `fields/`, `stage/`, `options/`, `performance/`, `code/` and `share/`.
 - Every module folder has:
   - an `index.ts` barrel, its surface for other modules;
-  - a `types.ts` for its types;
-  - a `constants.ts` for its constants;
+  - a `types.ts` for its types and a `constants.ts` for its constants, once it has any (no empty files);
   - files of code that hold only code: logic, a hook, or one component with its props type.
 - Code in another module imports through that module's barrel (`../options`). Files in the same module import each other directly (`./settings`), never through their own barrel. A subfolder is part of its parent module: it imports the parent's files directly, and the parent imports it through its barrel. Tests follow the same rules.
 - A constant used by one module lives in that module's `constants.ts`; there's no constants file for a whole package. The core's option defaults are the exception: they stay inline in `normalizeOptions()`, where array constants would cost bytes in every bundle.
