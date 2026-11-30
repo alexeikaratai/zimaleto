@@ -1,5 +1,5 @@
 import { bokeh, crystal, dendrite, dot, image, type Shape, star, text } from "@zimaleto/zima-react";
-import type { ColorPreset, PlaygroundOptions, ShapeName, ShapeWeights } from "./types";
+import type { BoundedOption, ColorPreset, OptionBounds, PlaygroundOptions, ShapeName, ShapeWeights } from "./types";
 
 /** A soft glowing disc, to show that `image()` keeps the picture's own colors. */
 const PICTURE_SOURCE = `data:image/svg+xml,${encodeURIComponent(
@@ -101,4 +101,21 @@ export const DETAILED_OPTIONS: PlaygroundOptions = {
     speed: [25, 60],
     rotation: [-40, 40],
     color: ["#ffffff", "#cfe8ff"],
+};
+
+/** The panel's slider bounds. A shared link's values have to stay within them too, so a link can't ask for a million flakes. */
+export const OPTION_BOUNDS: Record<BoundedOption, OptionBounds> = {
+    count: { min: 0, max: 5000, step: 10 },
+    density: { min: 0, max: 5, step: 0.05 },
+    speed: { min: 0, max: 400, step: 5 },
+    wind: { min: -300, max: 300, step: 5 },
+    gust: { min: 0, max: 300, step: 5 },
+    sway: { min: 0, max: 60, step: 1 },
+    rotation: { min: -360, max: 360, step: 10 },
+    size: { min: 0.5, max: 15, step: 0.5 },
+    opacity: { min: 0, max: 1, step: 0.05 },
+    driftDepth: { min: 10, max: 120, step: 5 },
+    driftMelt: { min: 0, max: 10, step: 0.5 },
+    shapeWeight: { min: 0, max: 5, step: 0.5 },
+    crystalCount: { min: 1, max: 32, step: 1 },
 };

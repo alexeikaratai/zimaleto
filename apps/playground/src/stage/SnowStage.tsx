@@ -9,14 +9,14 @@ export type SnowStageProps = {
     canvasRef: RefObject<HTMLCanvasElement | null>;
 };
 
-/** Shows the snow for the chosen target through the React wrapper. */
+/** Shows the snow for the chosen target through the React wrapper, under the call that target makes. */
 export function SnowStage({ mode, options, isPaused, canvasRef }: SnowStageProps): ReactElement {
     const View = VIEWS[mode];
     // The wrapper compares options by value, so rebuilding the shapes list on every render is fine.
     const snowOptions = toSnowOptions(options);
 
     return (
-        <main className="stage">
+        <>
             <p className="stage-caption">
                 <code>{CAPTIONS[mode]}</code>
             </p>
@@ -26,6 +26,6 @@ export function SnowStage({ mode, options, isPaused, canvasRef }: SnowStageProps
                 isPaused={isPaused}
                 canvasRef={canvasRef}
             />
-        </main>
+        </>
     );
 }

@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { SelectField, SliderField } from "../fields";
+import { OPTION_BOUNDS } from "../options";
 import { AMOUNT_CHOICES, DEFAULT_DENSITY } from "./constants";
 import { PanelSection } from "./PanelSection";
 import type { AmountMode, SectionProps } from "./types";
@@ -24,18 +25,14 @@ export function AmountSection({ options, onOptionsChange }: SectionProps): React
                 <SliderField
                     label="Count"
                     value={options.count}
-                    min={0}
-                    max={5000}
-                    step={10}
+                    {...OPTION_BOUNDS.count}
                     onChange={(count) => onOptionsChange({ count })}
                 />
             ) : (
                 <SliderField
                     label="Density"
                     value={options.density}
-                    min={0}
-                    max={5}
-                    step={0.05}
+                    {...OPTION_BOUNDS.density}
                     onChange={(density) => onOptionsChange({ density })}
                 />
             )}

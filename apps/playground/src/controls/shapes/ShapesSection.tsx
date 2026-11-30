@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { SliderField } from "../../fields";
-import { DETAILED_OPTIONS, SHAPE_LABELS, SHAPE_NAMES, type ShapeName } from "../../options";
+import { DETAILED_OPTIONS, OPTION_BOUNDS, SHAPE_LABELS, SHAPE_NAMES, type ShapeName } from "../../options";
 import { PanelSection } from "../PanelSection";
 import type { SectionProps } from "../types";
 import { FALLBACK_COLOR } from "./constants";
@@ -42,18 +42,14 @@ export function ShapesSection({ options, onOptionsChange }: SectionProps): React
                     key={name}
                     label={SHAPE_LABELS[name]}
                     value={options.shapeWeights[name]}
-                    min={0}
-                    max={5}
-                    step={0.5}
+                    {...OPTION_BOUNDS.shapeWeight}
                     onChange={(weight) => handleWeightChange(name, weight)}
                 />
             ))}
             <SliderField
                 label="Number of crystals"
                 value={options.crystalCount}
-                min={1}
-                max={32}
-                step={1}
+                {...OPTION_BOUNDS.crystalCount}
                 onChange={handleCrystalCountChange}
             />
             <ShapeGallery
