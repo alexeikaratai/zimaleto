@@ -107,6 +107,24 @@
     background: var(--night);
 }
 
+/* The range's area takes the pointer, so one drag can move either thumb; a vertical swipe still scrolls the panel. */
+.slider-range {
+    cursor: pointer;
+    touch-action: pan-y;
+}
+
+.slider-range input[type="range"] {
+    pointer-events: none;
+}
+
+.slider-range input[type="range"]::-webkit-slider-thumb {
+    pointer-events: none;
+}
+
+.slider-range input[type="range"]::-moz-range-thumb {
+    pointer-events: none;
+}
+
 .slider input[type="range"]:focus-visible {
     outline: none;
 }
@@ -125,24 +143,6 @@
 
 .slider input[type="range"]:focus-visible::-moz-range-thumb {
     box-shadow: 0 0 0 4px rgb(156 207 255 / 45%);
-}
-
-/* The range's area takes the pointer, so one drag can move either thumb; a vertical swipe still scrolls the panel. */
-.slider-range {
-    cursor: pointer;
-    touch-action: pan-y;
-}
-
-.slider-range input[type="range"] {
-    pointer-events: none;
-}
-
-.slider-range input[type="range"]::-webkit-slider-thumb {
-    pointer-events: none;
-}
-
-.slider-range input[type="range"]::-moz-range-thumb {
-    pointer-events: none;
 }
 
 input[role="switch"] {
@@ -173,11 +173,6 @@ button {
     padding: 6px 10px;
 }
 
-select:hover,
-input[type="number"]:hover {
-    border-color: var(--line-strong);
-}
-
 /* A chevron of two gradients, so the select looks the same in every browser without an image. */
 select {
     padding-right: 30px;
@@ -191,6 +186,11 @@ select {
     background-repeat: no-repeat;
     cursor: pointer;
     appearance: none;
+}
+
+select:hover,
+input[type="number"]:hover {
+    border-color: var(--line-strong);
 }
 
 button {
