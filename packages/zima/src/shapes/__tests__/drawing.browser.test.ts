@@ -21,8 +21,8 @@ function isInside(context: CanvasRenderingContext2D, x: number, y: number): bool
 }
 
 // How far a transform turns, in whole degrees from 0 to 359.
-function angleOf({ a, b }: DOMMatrix): number {
-    return (Math.round((Math.atan2(b, a) * 180) / Math.PI) + 360) % 360;
+function angleOf(matrix: DOMMatrix): number {
+    return (Math.round((Math.atan2(matrix.b, matrix.a) * 180) / Math.PI) + 360) % 360;
 }
 
 describe("drawAround", () => {

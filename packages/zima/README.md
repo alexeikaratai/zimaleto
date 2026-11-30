@@ -1,6 +1,6 @@
 # @zimaleto/zima
 
-Tiny canvas snowfall for the web: zero dependencies, safe to import during server rendering, ≤ 2.5 KB brotli.
+Tiny canvas snowfall for the web: zero dependencies, safe to import during server rendering, about 2.5 KB brotli.
 
 [Live demo](https://alexeikaratai.github.io/zimaleto/) · [React wrapper](https://github.com/alexeikaratai/zimaleto/tree/main/packages/zima-react) · [Examples](https://github.com/alexeikaratai/zimaleto/tree/main/examples)
 
@@ -116,7 +116,7 @@ Flakes that reach the bottom of the canvas settle there, and a drift of snow bui
 - More and bigger flakes pile up faster: the default snowfall over a full page fills the default drift in about a minute.
 - The drift is snow-white in the first of your colors, with the flakes that landed on top in their own colors and shapes.
 - It starts empty, keeps its place when the canvas resizes, freezes with `stop()` and goes with `destroy()`. A new `drift()` passed to `update()` keeps the snow that has settled, and `ground: undefined` clears it.
-- `drift()` returns plain data, so one value can serve several snowfalls, each with a drift of its own. Only bundles that import it pay for it, about 0.8 KB.
+- `drift()` returns plain data, so one value can serve several snowfalls, each with a drift of its own. Only bundles that import it pay for it, about 0.9 KB.
 
 ## Good to know
 
