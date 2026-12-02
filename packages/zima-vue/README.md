@@ -60,7 +60,7 @@ useSnowfall(canvas, () => ({ density: 0.5, paused: isPaused.value }));
 
 - The canvas needs a CSS size.
 - The target is a template ref, a getter or an element. The snow starts once the element is there, moves when the target points to another element, and stops when the component unmounts.
-- The options are an object, a ref, a reactive object or a getter. Changed options go to the running snowfall.
+- The options are an object, a ref, a reactive object or a getter. Changed options go to the running snowfall, also when an array in them is edited in place.
 
 ## Nuxt and server rendering
 

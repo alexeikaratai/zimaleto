@@ -1,6 +1,6 @@
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { defineComponent, h, nextTick, ref } from "vue";
+import { defineComponent, h, nextTick, reactive, ref } from "vue";
 import { blankShape, core } from "../../__tests__/support/snowMock";
 import { Snowfall, type SnowfallProps } from "../Snowfall";
 
@@ -139,6 +139,19 @@ describe("<Snowfall> prop changes", () => {
         await nextTick();
 
         expect(core.instances[0]?.update).toHaveBeenCalledExactlyOnceWith({ wind: 10 });
+    });
+});
+
+describe("<Snowfall> nested changes", () => {
+    test("follows a change inside an array prop", async () => {
+        const state = reactive({ size: [2, 5] as [number, number] });
+        mount(defineComponent(() => () => h(Snowfall, { size: state.size })));
+        await flushPromises();
+
+        state.size[1] = 8;
+        await nextTick();
+
+        expect(core.instances[0]?.update).toHaveBeenCalledExactlyOnceWith({ size: [2, 8] });
     });
 });
 

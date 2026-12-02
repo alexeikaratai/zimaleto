@@ -138,7 +138,7 @@ zimaleto/
 │     │  ├─ index.ts           # the public API and the core's re-exports
 │     │  ├─ components/        # <Snowfall>, its runtime prop declarations and layout constants
 │     │  ├─ composables/       # useSnowfall()
-│     │  ├─ options/           # SnowfallOptions, isEqual(), changedOptions()
+│     │  ├─ options/           # SnowfallOptions, isEqual(), changedOptions(), snapshot()
 │     │  └─ __tests__/         # re-exports, type tests, support/snowMock.ts
 │     ├─ README.md, LICENSE
 │     ├─ vitest.config.ts      # one project: unit (happy-dom), with the SSR and type tests
@@ -355,7 +355,7 @@ The Vue wrapper (M9) follows the same rules; how it differs is in §12.
   - `@zimaleto/zima`, `import { createSnow, drift }`: ≤ 3.4 KB brotli. It measures 3,362 B as of 2026-11-28 (3,347 B after M8), so the drift costs 852 B where it's imported.
   - `@zimaleto/zima`, `<script>` build with every export: ≤ 4.3 KB brotli (raised from 3 KB in M7 and 3.5 KB in M8, see §10). It measures 4,266 B as of 2026-11-28, as it did after M8.
   - `@zimaleto/zima-react`, `import { Snowfall }` excluding core and React: ≤ 650 B brotli (raised from 500 B in M3, see §10). It measures 630 B since the module layout, which moved the prop splitting into `splitProps()` (604 B after M8).
-  - `@zimaleto/zima-vue`, `import { Snowfall }` excluding core and Vue: ≤ 650 B brotli, like React's. It measures 610 B (M9).
+  - `@zimaleto/zima-vue`, `import { Snowfall }` excluding core and Vue: ≤ 650 B brotli, like React's. It measures 647 B (M9).
 - **Versioning.** Changesets in **fixed** mode for the `@zimaleto/zima*` packages while on 0.x (the private playground stays out). One version for all packages is simpler for users.
 - **Publishing.** Four jobs at the end of the CI workflow on `main` release the packages, after the tests and beside the demo's deploy. They're split so that no job holds both a token that writes to GitHub and the OIDC token that stages on npm, and only the stage job builds anything:
   1. **Release plan** runs `scripts/release-plan.sh`. With changesets pending, the mode is `version`. Without changesets, a version that has no git tag yet means `stage`. Otherwise the mode is `none`, as it is for the unreleased `0.0.0`. The tag marks a staged version, because npm doesn't list it until it's approved, so the registry can't tell.
@@ -519,9 +519,9 @@ The core is mocked with the same stateful mock as in React, except in the SSR te
 - **Props in a template:** a bare boolean attribute is `true`, an absent boolean option stays `undefined`, and kebab-case names work.
 - **Prop changes:** only changed props go to `update()`. New but equal arrays and weighted shapes don't call it, a removed prop goes as `undefined`, and `paused` or `fullscreen` alone don't call it. `paused` pauses and resumes the same snowfall.
 - **Canvas:** both layouts, `style` overriding them, `aria-hidden` and turning it off, `class` and other attributes passing through, no options on the element, and the canvas as `$el`.
-- **`useSnowfall()`:** a template ref, an element, a getter, a ref and a reactive object. An empty target does nothing; the snow moves to a new element and stays paused there, and stops when the element goes away or the component unmounts.
+- **`useSnowfall()`:** a template ref, an element, a getter, a ref and a reactive object. An empty target does nothing; the snow moves to a new element and stays paused there, and stops when the element goes away or the component unmounts. An array edited in place, in a reactive object or in a prop, reaches `update()`; the core gets a copy of the options; and a new element gets the options that changed with it.
 - **SSR:** `renderToString()` with the real core gives the canvas, also with shapes and a drift made on the server.
-- **`isEqual()` and `changedOptions()`:** the React wrapper's cases, and an option set to `undefined` counts as left out.
+- **`isEqual()`, `changedOptions()` and `snapshot()`:** the React wrapper's cases, and an option set to `undefined` counts as left out. A snapshot copies arrays and plain objects, `drift()` values included, and keeps functions and other objects as they are.
 
 ### Playground: unit tests (happy-dom)
 
@@ -668,7 +668,7 @@ Decided on 2026-11-07 unless a row gives another date.
 | Release beside the demo (2026-11-28) | The release jobs start once the tests pass instead of after the demo's deploy. On 2026-11-22 a GitHub Pages hiccup failed the deploy and held back 0.2.0 until the run was repeated; a re-run also fails while the earlier attempt's `github-pages` artifact exists, so it has to be deleted first. |
 | Playground panel (2026-11-28) | The panel keeps native form elements, styled to one look: they're accessible and work with the keyboard as they are, and the tests drive them directly. Sections fold as `<details>`, and Performance and Rendering start folded. A range is one slider with two thumbs: two range inputs underneath for the keyboard and screen readers, and a drag on the slider that moves the nearer thumb; when both thumbs meet, the drag's direction picks one. On/off fields are switches. React Hook Form, zod and shadcn/ui were considered and left out for now: the panel has no submit and no errors, no control but the seed can hold an invalid value, and shadcn would bring Tailwind and Radix and replace every field for a mostly visual gain. zod comes with a share link, whose input comes from outside; shadcn can come with a docs site. |
 | Code and share link (2026-11-28) | Below the snow, the playground shows the code for it, in React or plain JavaScript, with only the options that differ from the defaults, and copies it or a link to the setup. The link keeps the changed options in its hash, readable as `#mode=page&count=300`. Its values come from outside, so each one passes a zod schema built from the panel's slider bounds (`OPTION_BOUNDS`, which the sliders use too) before the playground takes it; a value that fails keeps its default. Without the bounds a link could ask for millions of flakes or a pixel ratio that runs out of memory. The playground's picture is a data URL, so the code names a file instead. The schemas use `zod/mini`: the code view, the link and the schemas add 9.5 KB gzip to the demo (80.4 → 89.9 KB), where full zod would add about 30 KB. |
-| Vue wrapper (2026-12-02) | Plain TypeScript with `defineComponent()` and `h()` instead of single-file components, so the package stays on TypeScript 7 and tsdown: vue-tsc crashes on TypeScript 7.0. Vue 3.5 or later. Booleans are declared with `default: undefined`, so an absent one keeps the core's default instead of turning `false`. Tests use Vue Test Utils, because @testing-library/vue hasn't had a release since 2024. Its budget is 650 B, like React's; it measures 610 B. |
+| Vue wrapper (2026-12-02) | Plain TypeScript with `defineComponent()` and `h()` instead of single-file components, so the package stays on TypeScript 7 and tsdown: vue-tsc crashes on TypeScript 7.0. Vue 3.5 or later. Booleans are declared with `default: undefined`, so an absent one keeps the core's default instead of turning `false`. Tests use Vue Test Utils, because @testing-library/vue hasn't had a release since 2024. Its budget is 650 B, like React's; it measures 647 B. The composable copies the options, so an array edited in place still counts as a change. |
 | Angular wrapper (2026-12-02) | ng-packagr with TypeScript 6 from a named catalog, because the Angular compiler accepts only TypeScript 6.0; the rest of the repo stays on 7. The snow runs outside Angular's zone. M10 starts with a spike (§12). |
 | Wrapper code (2026-12-02) | Each wrapper keeps its own copy of `isEqual()` and the option diff, about 30 lines, instead of a shared private package that every wrapper's build would have to bundle and test. |
 
@@ -876,11 +876,11 @@ useSnowfall(canvas, () => ({ density: 0.5, paused: isPaused.value }));
 - **Layout** is React's: the canvas fills its parent, `fullscreen` makes it the fixed overlay with `z-index: 9999`, and it has `aria-hidden="true"`.
 - **`useSnowfall(target, options)`.**
   - The target is a template ref, a getter or an element. The options are an object, a ref, a reactive object or a getter.
-  - A watcher on the target, flushed after rendering, creates the snowfall once the element is there, and destroys it when the target changes or goes and on unmount. Unlike React's hook, it follows a new element without a remount, because a template ref is reactive.
-  - A second watcher reads every option, sends the changed ones to `update()` (a removed one as `undefined`), and applies `paused`.
+  - A watcher on the options copies them: arrays and plain objects all the way down, functions such as custom shapes as they are. Copying reads every value, so an array edited in place counts as a change, and the core never holds the caller's arrays. The watcher sends the changed options to `update()` (a removed one as `undefined`) and applies `paused`.
+  - A watcher on the target, flushed after rendering, creates the snowfall from the latest copy once the element is there, and destroys it when the target changes or goes and on unmount. Unlike React's hook, it follows a new element without a remount, because a template ref is reactive. It comes second, so when the target and the options change together, the new snowfall gets the new options.
   - The snowfall starts one microtask after mounting, once Vue has filled the template ref.
-- **Server rendering.** `renderToString()` gives the canvas and runs no browser code: the target is empty on the server, and the options watcher doesn't run there. Nuxt needs nothing special. There's no client boundary as in React Server Components, so the shapes, `drift()`, `text()` and `image()` can be created anywhere.
-- **Size.** `import { Snowfall }` without the core and Vue measures 610 B, so its budget is 650 B, like React's (§7).
+- **Server rendering.** `renderToString()` gives the canvas and runs no browser code: the target is empty on the server, so the options are only copied. Nuxt needs nothing special. There's no client boundary as in React Server Components, so the shapes, `drift()`, `text()` and `image()` can be created anywhere.
+- **Size.** `import { Snowfall }` without the core and Vue measures 647 B, of which copying the options takes 37 B. Its budget is 650 B, like React's (§7).
 - **Tests** are in §8.
 - **Example.** `examples/vue`: Vite with `@vitejs/plugin-vue` and one single-file component, `App.vue`, with snow and a drift in the hero and a Stop button. CI builds it. It has no `typecheck` script, because a single-file component's template needs vue-tsc.
 - **Playground.** The code view gets a Vue tab: `<Snowfall>` in a `<script setup>` component, or `useSnowfall()` on a canvas, with kebab-case props and strings in single quotes inside bound values.

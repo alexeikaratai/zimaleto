@@ -1,6 +1,6 @@
 import { createSnow, type Snow } from "@zimaleto/zima";
 import { type MaybeRefOrGetter, toValue, watch } from "vue";
-import { changedOptions, type NamedValues, type SnowfallOptions } from "../options";
+import { changedOptions, type NamedValues, type SnowfallOptions, snapshot } from "../options";
 
 /**
  * Runs a snowfall on an element you render, usually your own `<canvas>`, which needs a CSS size. The target is a
@@ -20,38 +20,17 @@ export function useSnowfall(
 ): void {
     let snow: Snow | undefined;
     let current: NamedValues = {};
+    let isPaused: boolean | undefined;
 
-    // Post flush: the element is in the DOM by then. The cleanup runs before the next element and on unmount.
+    // Copying the options reads every value in them, so the watcher sees a change anywhere, an array edited in place
+    // included. The copies keep the previous values to compare with, and keep the core off the caller's arrays. It's
+    // the first watcher, so when the options and the target change together, the new snowfall gets the new options.
     watch(
-        () => toValue(target),
-        function createSnowForTarget(element, _previous, onCleanup) {
-            if (!element) {
-                return;
-            }
-
-            const { paused, ...snowOptions } = toValue(options);
-            const created = createSnow(element, snowOptions);
-            current = snowOptions;
-            snow = created;
-
-            if (paused) {
-                created.stop();
-            }
-
-            onCleanup(() => {
-                created.destroy();
-                snow = undefined;
-            });
-        },
-        { immediate: true, flush: "post" },
-    );
-
-    // Spreading the options reads each of them, so the watcher sees a change to any one, in a reactive object too.
-    watch(
-        () => ({ ...toValue(options) }),
+        () => snapshot(toValue(options)),
         function syncOptions({ paused, ...snowOptions }) {
             const changes = changedOptions(current, snowOptions);
             current = snowOptions;
+            isPaused = paused;
 
             if (changes) {
                 snow?.update(changes);
@@ -63,6 +42,29 @@ export function useSnowfall(
                 snow?.start();
             }
         },
-        { flush: "post" },
+        { immediate: true, flush: "post" },
+    );
+
+    // Post flush: the element is in the DOM by then. The cleanup runs before the next element and on unmount.
+    watch(
+        () => toValue(target),
+        function createSnowForTarget(element, _previous, onCleanup) {
+            if (!element) {
+                return;
+            }
+
+            const created = createSnow(element, current);
+            snow = created;
+
+            if (isPaused) {
+                created.stop();
+            }
+
+            onCleanup(() => {
+                created.destroy();
+                snow = undefined;
+            });
+        },
+        { immediate: true, flush: "post" },
     );
 }

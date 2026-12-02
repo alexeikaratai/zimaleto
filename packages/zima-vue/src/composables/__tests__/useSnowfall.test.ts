@@ -135,6 +135,26 @@ describe("useSnowfall options", () => {
         expect(core.instances[0]?.update).toHaveBeenCalledExactlyOnceWith({ wind: 10 });
     });
 
+    test("follows a change inside an array of a reactive object", async () => {
+        const options = reactive({ size: [2, 5] as [number, number] });
+        await mountOwnCanvas(options);
+
+        options.size[1] = 8;
+        await nextTick();
+
+        expect(core.instances[0]?.update).toHaveBeenCalledExactlyOnceWith({ size: [2, 8] });
+    });
+
+    test("gives the core a copy that later changes to the options don't reach", async () => {
+        const options = reactive({ color: ["#fff"] });
+        await mountOwnCanvas(options);
+
+        options.color.push("#9cf");
+        await nextTick();
+
+        expect(core.instances[0]?.options).toStrictEqual({ color: ["#fff"] });
+    });
+
     test("doesn't call update() when only paused changes", async () => {
         const options = reactive<SnowfallOptions>({ wind: 3 });
         await mountOwnCanvas(options);
@@ -190,6 +210,27 @@ describe("useSnowfall target changes", () => {
         await nextTick();
 
         expect(liveSnow()?.isRunning).toBe(false);
+    });
+
+    test("gives the new element the options that changed with it", async () => {
+        const isOnSecond = ref(false);
+        await mountAndSettle(
+            defineComponent(() => {
+                const first = shallowRef<HTMLCanvasElement | null>(null);
+                const second = shallowRef<HTMLCanvasElement | null>(null);
+                useSnowfall(
+                    () => (isOnSecond.value ? second.value : first.value),
+                    () => ({ wind: isOnSecond.value ? 10 : 3 }),
+                );
+
+                return () => [h("canvas", { ref: first }), h("canvas", { ref: second })];
+            }),
+        );
+
+        isOnSecond.value = true;
+        await nextTick();
+
+        expect([liveSnow()?.options, liveSnow()?.update.mock.calls]).toStrictEqual([{ wind: 10 }, []]);
     });
 
     test("stops the snow when the element goes away", async () => {
