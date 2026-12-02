@@ -94,3 +94,68 @@ describe("toSnippet in React", () => {
         );
     });
 });
+
+describe("toSnippet in Vue", () => {
+    test("fills an element with a bare <Snowfall />", () => {
+        expect(toSnippet(INITIAL_OPTIONS, "container", "vue")).toBe(
+            [
+                '<script setup lang="ts">',
+                'import { Snowfall } from "@zimaleto/zima-vue";',
+                "</script>",
+                "",
+                "<template>",
+                "    <Snowfall />",
+                "</template>",
+                "",
+            ].join("\n"),
+        );
+    });
+
+    test("covers the page with a fullscreen <Snowfall>", () => {
+        expect(toSnippet(INITIAL_OPTIONS, "page", "vue")).toContain("    <Snowfall\n        fullscreen\n    />");
+    });
+
+    test("binds the changed options as kebab-case props, strings as plain attributes", () => {
+        expect(toSnippet(CHANGED, "container", "vue")).toContain(
+            [
+                "    <Snowfall",
+                '        :count="300"',
+                '        :shapes="[dot, star]"',
+                '        :ground="drift()"',
+                '        reduced-motion="reduce"',
+                "    />",
+            ].join("\n"),
+        );
+    });
+
+    test("quotes strings inside a bound value with single quotes", () => {
+        const options: PlaygroundOptions = { ...INITIAL_OPTIONS, color: ["#fff", "#cfe8ff"] };
+
+        expect(toSnippet(options, "container", "vue")).toContain(`:color="['#fff', '#cfe8ff']"`);
+    });
+
+    test("snows on a canvas of its own with useSnowfall()", () => {
+        expect(toSnippet({ ...INITIAL_OPTIONS, count: 300 }, "canvas", "vue")).toBe(
+            [
+                '<script setup lang="ts">',
+                'import { useSnowfall } from "@zimaleto/zima-vue";',
+                'import { useTemplateRef } from "vue";',
+                "",
+                'const canvas = useTemplateRef<HTMLCanvasElement>("canvas");',
+                "useSnowfall(canvas, {",
+                "    count: 300,",
+                "});",
+                "</script>",
+                "",
+                "<template>",
+                '    <canvas ref="canvas" />',
+                "</template>",
+                "",
+            ].join("\n"),
+        );
+    });
+
+    test("hands useSnowfall() no options when none changed", () => {
+        expect(toSnippet(INITIAL_OPTIONS, "canvas", "vue")).toContain("useSnowfall(canvas);");
+    });
+});

@@ -43,6 +43,14 @@ describe("<CodeView>", () => {
         ]).toStrictEqual([expect.stringContaining("createSnow({\n    count: 300,\n});"), "true"]);
     });
 
+    test("switches to Vue", () => {
+        renderView();
+
+        fireEvent.click(screen.getByRole("button", { name: "Vue" }));
+
+        expect(shownCode()).toContain('<Snowfall\n        fullscreen\n        :count="300"\n    />');
+    });
+
     test("copies the code on show", () => {
         renderView();
 

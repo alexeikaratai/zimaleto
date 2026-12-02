@@ -13,5 +13,5 @@ Please report it privately through [GitHub's private vulnerability reporting](ht
 - **Built by CI.** This repository's CI builds every version and stages it on npm through trusted publishing, so no npm token exists to leak.
 - **Provenance.** Each package carries provenance that links it to the workflow run that built it; `npm audit signatures` verifies it.
 - **2FA approval.** A staged version goes live only after the maintainer approves it with 2FA on npmjs.com.
-- **No runtime dependencies.** `@zimaleto/zima` has none, and `@zimaleto/zima-react` depends only on the core and its React peer.
+- **No runtime dependencies.** `@zimaleto/zima` has none, and each wrapper depends only on the core and its framework peer.
 - **Strict CSP.** The library doesn't use `eval`, `new Function` or `innerHTML`, so it runs under a strict Content Security Policy.

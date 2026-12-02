@@ -1,15 +1,17 @@
 import type { ShapeName, TargetMode } from "../options";
 import type { CodeFlavor, CopyStatus, PlainOption } from "./types";
 
-export const FLAVORS: readonly CodeFlavor[] = ["react", "javascript"];
+export const FLAVORS: readonly CodeFlavor[] = ["react", "vue", "javascript"];
 
 export const FLAVOR_LABELS: Record<CodeFlavor, string> = {
     react: "React",
+    vue: "Vue",
     javascript: "JavaScript",
 };
 
 export const PACKAGES: Record<CodeFlavor, string> = {
     react: "@zimaleto/zima-react",
+    vue: "@zimaleto/zima-vue",
     javascript: "@zimaleto/zima",
 };
 

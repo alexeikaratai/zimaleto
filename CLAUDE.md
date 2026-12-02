@@ -12,10 +12,11 @@ Read [PLAN.md](PLAN.md) before starting any task. It holds the architecture, the
 |---|---|---|
 | `packages/zima` | `@zimaleto/zima` | Framework-agnostic core: zero dependencies, ≤ 2.55 KB brotli |
 | `packages/zima-react` | `@zimaleto/zima-react` | React 19 wrapper, ≤ 650 B on top of the core |
+| `packages/zima-vue` | `@zimaleto/zima-vue` | Vue 3.5 wrapper, ≤ 650 B on top of the core |
 | `apps/playground` | — | Vite + React app for manual tuning and performance measurements, deployed to GitHub Pages |
-| `examples/vanilla`, `examples/nextjs` | — | Vite without a framework, and the Next.js App Router; built in CI |
+| `examples/vanilla`, `examples/nextjs`, `examples/vue` | — | Vite without a framework, the Next.js App Router, and Vite with Vue; built in CI |
 
-Vue and Angular wrappers come later as their own packages: `@zimaleto/zima-vue` and `@zimaleto/zima-angular`.
+The Angular wrapper comes next as its own package, `@zimaleto/zima-angular` (PLAN.md §12).
 
 ## Workflow
 
@@ -40,7 +41,7 @@ Biome is the only formatter and linter: no Prettier, no ESLint. The settings liv
 
 ### Structure
 
-- Group code into folders by module, each with one job: the core has `engine/`, `ground/`, `options/`, `physics/` and `shapes/`; the React wrapper has `components/`, `hooks/` and `options/`; and the playground has `controls/`, `fields/`, `stage/`, `options/`, `performance/`, `code/` and `share/`.
+- Group code into folders by module, each with one job: the core has `engine/`, `ground/`, `options/`, `physics/` and `shapes/`; the React wrapper has `components/`, `hooks/` and `options/`; the Vue wrapper has `components/`, `composables/` and `options/`; and the playground has `controls/`, `fields/`, `stage/`, `options/`, `performance/`, `code/` and `share/`.
 - Every module folder has:
   - an `index.ts` barrel, its surface for other modules;
   - a `types.ts` for its types and a `constants.ts` for its constants, once it has any (no empty files);
@@ -64,7 +65,7 @@ Biome is the only formatter and linter: no Prettier, no ESLint. The settings liv
 
 - Booleans start with `is`, `has`, `can` or `should` and read positively (`isVisible`, not `isNotHidden`). Public option and prop names are the exception and follow web-platform style: `parallax`, `fullscreen`, `paused`.
 - Event handlers are `handleThing`, callback props `onThing`, module-level constants `UPPER_SNAKE_CASE`, functions `camelCase`.
-- Files: components `PascalCase.tsx`, hooks `useThing.ts`, everything else `camelCase.ts`.
+- Files: components `PascalCase.tsx` (`PascalCase.ts` in the Vue wrapper), hooks and composables `useThing.ts`, everything else `camelCase.ts`.
 
 ### React
 
@@ -73,6 +74,12 @@ Biome is the only formatter and linter: no Prettier, no ESLint. The settings liv
 - Give non-trivial effects a named function: `useEffect(function syncOptions() { … }, [deps])`.
 - Use `useMemo` and `useCallback` only where they pay off.
 - Move compound conditions and computed values into named variables before `return`. Leave an empty line before `return` unless the body is a single expression.
+
+### Vue
+
+- No single-file components in the packages: a component is `defineComponent()` with a setup function that returns an `h()` render function, in plain `.ts`. TypeScript 7 type-checks it and tsdown builds it, while vue-tsc doesn't run on TypeScript 7 yet.
+- An exported component is typed `DefineSetupFnComponent<Props>`, because `isolatedDeclarations` needs an explicit type. Its props are also declared at runtime, so Vue tells them from attributes.
+- Composables take `MaybeRefOrGetter` inputs and read them with `toValue()`. Give watcher callbacks a named function, as with React effects.
 
 ### Comments
 
