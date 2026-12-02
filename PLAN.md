@@ -24,7 +24,7 @@ Snow piling up on page elements (M8 covers the bottom of the canvas), mouse/scro
 
 ## 2. Tech stack
 
-Versions are the latest on the public npm registry as of 2026-11-08 and are never copied from other projects. All peer ranges are compatible. A package added later is installed at its latest version.
+Versions are the latest on the public npm registry as of 2026-11-28 and are never copied from other projects. All peer ranges are compatible. A package added later is installed at its latest version.
 
 | Area | Tool | Version | Notes |
 |---|---|---|---|
@@ -76,7 +76,7 @@ zimaleto/
 ├─ .changeset/
 ├─ .github/
 │  ├─ actions/setup/           # pnpm, Node from .nvmrc, pnpm install
-│  ├─ workflows/ci.yml         # lint → typecheck → build → test; on main: deploy → release (M5)
+│  ├─ workflows/ci.yml         # lint → typecheck → build → test; on main, then the deploy and the release
 │  └─ dependabot.yml           # keeps the pinned action SHAs current
 ├─ packages/
 │  ├─ zima/                    # @zimaleto/zima (core)
@@ -154,7 +154,7 @@ zimaleto/
 │     │  ├─ stage/             # the snow for each target: page, element, own canvas
 │     │  ├─ options/           # the playground's options, shapes, color presets and the presets
 │     │  ├─ performance/       # the measuring code: frame meter, statistics, capacity search, baseline
-│     │  └─ __tests__/         # App, the entry, and support/: a fake <Snowfall> and a canvas stub
+│     │  └─ __tests__/         # App, the entry, and support/: fake snowfalls, a canvas stub and a simulated device
 │     └─ vitest.config.ts      # one project: unit (happy-dom), for the whole app
 └─ examples/
    ├─ vanilla/                 # Vite without a framework: createSnow() on a hero element
@@ -171,7 +171,7 @@ Later: `packages/zima-angular` and `examples/angular` (M10), and `apps/docs`.
 - **Node version lives in the root only.** The root `package.json` sets `engines.node: ">=26"` for contributors. Published packages run in browsers, so they don't declare a Node engine.
 - **Develop against source, publish `dist`.** In the repo, each package's `exports` points to `./src/index.ts`, so the playground and tests use live source with HMR and nothing needs a watch build. `publishConfig.exports` (which pnpm swaps in at pack time) points to `dist/`. tsdown generates this pair with `exports: { devExports: true }`.
 - **Public registry only.** The repo's `.npmrc` pins `registry=https://registry.npmjs.org/`, whatever the machine's global npm config says.
-- **`pnpm-workspace.yaml` catalog** pins every dependency that more than one package uses: React and its types, Vue, TypeScript, Vite, Vitest with its `@vitest/*` packages, Playwright, tsdown, publint, attw, size-limit and `@types/node`. Packages refer to them as `"catalog:"`. Internal dependencies use `"workspace:^"`. A named catalog can hold a second version for some packages, such as TypeScript 6 for the Angular wrapper (§12).
+- **`pnpm-workspace.yaml` catalog** pins every dependency that more than one package uses: React and its types, Vue, TypeScript, Vite, Vitest with its `@vitest/*` packages, Playwright, happy-dom, Testing Library, tsdown, publint, attw, size-limit and `@types/node`. Packages refer to them as `"catalog:"`. Internal dependencies use `"workspace:^"`. A named catalog can hold a second version for some packages, such as TypeScript 6 for the Angular wrapper (§12).
 - **`turbo.json`** lists `tsconfig.base.json` in `globalDependencies`: every package config extends it, and Turborepo otherwise hashes only files inside a package. Tasks:
   - `build`: `dependsOn: ["^build"]`, `outputs: ["dist/**", ".next/**", "!.next/cache/**"]`
   - `typecheck`: `dependsOn: ["transit"]`, no outputs. The packages read each other's source through `exports`, so a change in the core has to invalidate the wrapper's and the playground's typecheck. An empty `transit` task with `dependsOn: ["^transit"]` adds the dependencies' files to the hash without making their typecheck run first.
@@ -375,8 +375,6 @@ The Vue wrapper (M9) follows the same rules; how it differs is in §12.
   - A manual publish, if ever needed, uses `pnpm build && pnpm -r publish`, never `npm publish`.
 - **Demo.** The `deploy` job builds the playground on every push to `main`, after the tests pass, and deploys it to GitHub Pages at `https://alexeikaratai.github.io/zimaleto/` (Vite `base: "/zimaleto/"`, Pages source: GitHub Actions). The `github-pages` environment accepts deployments from `main` only. The READMEs link to it.
 
----
-
 ### Security
 
 - **Repository.** Rulesets:
@@ -541,7 +539,7 @@ The whole playground is tested, components included. The numbers of the performa
 
 ### Build checks (`*.dist.test.ts`)
 
-- **Core:** running `dist/zimaleto.iife.js` in a bare `node:vm` context doesn't touch the DOM, and it puts `createSnow` and every shape on `Zimaleto`.
+- **Core:** running `dist/zimaleto.iife.js` in a bare `node:vm` context doesn't touch the DOM, and it puts `createSnow`, every shape and `drift` on `Zimaleto`.
 - **React (M3):** the built entry file starts with `"use client"`.
 
 ### Type tests
@@ -574,10 +572,7 @@ A composite action, `.github/actions/setup`, installs pnpm, Node from `.nvmrc` a
 
 ### Rules
 
-- A milestone is done only when its features are covered by tests and CI is green.
-- A bug fix starts with a failing test that reproduces the bug.
-- Tests never depend on wall-clock time or `Math.random`. They use `seed` and the injectable clock (§5).
-- The playground is for manual tuning and measuring. It doesn't replace the libraries' tests.
+The test rules are in CLAUDE.md: a failing test before every fix, no wall-clock time or `Math.random` (tests use `seed` and the injectable clock, §5), and 100% coverage. The playground is for manual tuning and measuring; it doesn't replace the libraries' tests.
 
 ### Confirmed in M0
 
@@ -617,7 +612,7 @@ A composite action, `.github/actions/setup`, installs pnpm, Node from `.nvmrc` a
 - **M9 · Vue.** `@zimaleto/zima-vue`: `<Snowfall>` and `useSnowfall()` in plain TypeScript, so the package stays on TypeScript 7; a Vue example, and a Vue tab in the playground's code view (§12).
 - **M10 · Angular.** `@zimaleto/zima-angular`: `<zima-snowfall>` and a directive for your own canvas, built with ng-packagr on TypeScript 6. It starts with a spike (§12).
 - **Later.**
-  - Docs site, snow piling up on page elements, pointer interaction, a worker renderer, and effects beyond snow (§13).
+  - A docs site, and the backlog (§1).
 
 ---
 
@@ -647,30 +642,30 @@ Decided on 2026-11-07 unless a row gives another date.
 | `<Snowfall>` layout | Fills its parent by default; the `fullscreen` prop turns it into a fixed overlay. |
 | Node | 26 LTS via nvm (`.nvmrc`) |
 | Tests | Vitest only (§8), in `__tests__/` folders |
-| CI pipeline (2026-11-08) | One workflow with jobs in a strict order: lint → typecheck → build and size → test, then on `main` deploy → release (M5). |
+| CI pipeline (2026-11-08) | One workflow with jobs in a strict order: lint → typecheck → build and size → test, then on `main` deploy → release (M5). Since 2026-11-28 the release runs beside the deploy (Release beside the demo). |
 | React size budget (2026-11-08) | `import { Snowfall }` may take up to 650 B brotli instead of 500 B, measured like the core's `import { createSnow }`. Comparing options by value, telling options from canvas attributes, forwarding `ref` and the layout styles need about 590 B. |
 | Core size budget (2026-11-08) | `import { createSnow }` may take up to 2.5 KB brotli instead of 2 KB. The weighted `shapes` option, the sprite cache and image loading add about 300 B, and the M1 engine alone already filled 2 KB. |
 | Code structure (2026-11-08) | Source is grouped into module folders: `engine/`, `options/`, `physics/` and `shapes/` in the core, features in the playground. Files stay under about 300 lines, and tests sit in each module's `__tests__/`, one file per topic. Constants first lived next to the code that used them; since 2026-11-20 they live in each module's `constants.ts` (Module layout). |
-| Module layout (2026-11-20) | Every module folder has an `index.ts` that is its surface for other modules, a `types.ts` and a `constants.ts` once it has types or constants (no empty files), and its code in files of their own; a component's props type stays in the component's file. Code in another module imports through the barrel, files in the same module import each other directly, and a subfolder counts as part of its parent module, which imports it through its barrel. The React wrapper has `components/`, `hooks/` and `options/`. The core's option defaults stay inline in `normalizeOptions()`: they're its one table, and array constants cost bytes in every bundle. The builds bundle into one file, so barrels cost nothing, but the new declaration order moves brotli by a few bytes either way (§7), and `splitProps()` took 26 B of the React wrapper. |
-| Playground coverage (2026-11-20) | The whole playground is held at 100%, components and hooks included: Testing Library in happy-dom, fakes for `<Snowfall>` and `useSnowfall()`, a stubbed 2D context for the shape gallery, and fake timers for the hooks. Before, only the measuring code and the options logic were covered. |
-| Release beside the demo (2026-11-28) | The release jobs start once the tests pass instead of after the demo's deploy. On 2026-11-22 a GitHub Pages hiccup failed the deploy and held back 0.2.0 until the run was repeated; a re-run also fails while the earlier attempt's `github-pages` artifact exists, so it has to be deleted first. |
 | Paused snow (2026-11-08) | `stop()` and `paused` freeze the snow and keep the last frame on screen at any point, including before the first frame. |
 | Warnings and coverage (2026-11-08) | Lint (`--error-on-warnings`) and the build (`failOnWarn: true`) fail on warnings locally too, so `pnpm verify` matches CI. Coverage thresholds are 100% on all four metrics in both packages. |
+| Repo protection (2026-11-08) | A ruleset on `main`: changes only through PRs, merged only when Lint, Typecheck, Build and size and Test pass on an up-to-date branch; no force push, deletion or bypass, admins included. Squash merge only, with linear history; branches are deleted after merge. Dependabot alerts and security updates, secret scanning with push protection, and private vulnerability reporting are on. |
 | Action pins (2026-11-09) | Every action is pinned to a commit SHA with a version comment before any job gets `id-token: write`; Dependabot updates the pins monthly in one grouped PR. |
 | Demo deploy (2026-11-09) | GitHub Pages with GitHub Actions as the source. The `deploy` job runs on `main` after Test, in the `github-pages` environment, which accepts `main` only. |
 | Staged releases (2026-11-09) | CI stages each release through npm trusted publishing, and it goes live only after the owner approves it with 2FA on npmjs.com. |
 | First publish (2026-11-09) | The packages start as `0.0.0-stage` placeholders staged once from a local checkout, so trusted publishing can be set up before `0.1.0` and `0.1.0` comes from CI with provenance. |
 | Security hardening (2026-11-09) | After a security audit, the release runs as four least-privilege jobs, and privileged jobs skip the cache. Actions are restricted to an allowlist with enforced SHA pins, and outside contributors' fork PRs need approval. CodeQL is required on `main`, and tags are protected. pnpm refuses trust downgrades. `SECURITY.md` explains how to report. |
-| Repo protection (2026-11-08) | A ruleset on `main`: changes only through PRs, merged only when Lint, Typecheck, Build and size and Test pass on an up-to-date branch; no force push, deletion or bypass, admins included. Squash merge only, with linear history; branches are deleted after merge. Dependabot alerts and security updates, secret scanning with push protection, and private vulnerability reporting are on. |
 | Roadmap (2026-11-11) | After 0.1.0: a performance baseline (M6), more snowflakes (M7) and snow drifts (M8). The Vue and Angular wrappers, snow on page elements and effects beyond snow come later. |
 | Shapes home (2026-11-11) | New shapes are named exports of `@zimaleto/zima`, not a separate package or a subpath. Tree-shaking keeps `createSnow` unchanged however many there are, and fixed versioning would release a separate package in lockstep anyway. The React wrapper's re-export lets Server Components pass them as props, and `crystals()` reuses the core's RNG. |
 | Script build budget (2026-11-11) | The `<script>` build keeps every export in one file. Its budget rises in M7 and M8 to the measured size plus a small margin, about 3.6 KB and 4.2 KB, and each PR states the exact number. M7 measured 3,395 B, so the budget is 3.5 KB. |
 | Core budget for drifts (2026-11-11) | The drift's hook in the engine may take `import { createSnow }` up to 2.6 KB, after first trying to win the bytes back elsewhere in the engine. The drift itself counts only where it's imported. |
+| Playground tests (2026-11-14) | The playground's measuring code (`src/performance/`) has Node unit tests held at 100% coverage, because the baseline's numbers decide engine changes. Since M7 the options logic (`src/options/`, without the presets, which are only data) is held to the same, because it splits the crystals' weight. Its components stay without tests. `pnpm test` runs them with the libraries' suites. Since 2026-11-20 the whole playground is tested in happy-dom (Playground coverage). |
 | Default frame rate (2026-11-15) | `fps` defaults to 100 instead of no cap. With the 10% slack, displays up to 110 Hz draw every frame and faster ones skip frames: 60 fps at 120 Hz, 72 fps at 144 Hz. On the MacBook's 120 Hz display, Chrome spent 16% of a core on the default snow at 120 fps and 10% at 60 fps. `Infinity` draws every frame. A default of 60 was rejected: the cap would give 48 fps at 144 Hz, 45 at 90 Hz and 37.5 at 75 Hz. |
 | M7 shape set (2026-11-17) | After the first draft, the owner kept `dendrite`, `crystals()` and `bokeh` and dropped `plate`, `needle` and `sparkle`, which didn't read as snow. Crystals are drawn delicate, like real ones: arms narrow towards the tip, side branches are thinner than the arm, and nothing sits on the tips. |
 | Drift look (2026-11-18) | The drift starts empty and builds up. Its body is filled in the snow's first color, because bands in each flake's color made a mosaic of stripes, and the flakes that land are stamped on top in their own colors and shapes. A slow shelter profile shapes it into gentle mounds instead of a flat band. The owner chose the empty start. |
 | Drift budgets (2026-11-18) | `import { createSnow }` may take up to 2.55 KB, within the 2.6 KB allowed for the hook. The script build's budget is 4.3 KB, approved by the owner over the planned 4.2 KB. The drift has its own entry, `import { createSnow, drift }`, at 3.4 KB. |
-| Playground tests (2026-11-14) | The playground's measuring code (`src/performance/`) has Node unit tests held at 100% coverage, because the baseline's numbers decide engine changes. Since M7 the options logic (`src/options/`, without the presets, which are only data) is held to the same, because it splits the crystals' weight. Its components stay without tests. `pnpm test` runs them with the libraries' suites. |
+| Module layout (2026-11-20) | Every module folder has an `index.ts` that is its surface for other modules, a `types.ts` and a `constants.ts` once it has types or constants (no empty files), and its code in files of their own; a component's props type stays in the component's file. Code in another module imports through the barrel, files in the same module import each other directly, and a subfolder counts as part of its parent module, which imports it through its barrel. The React wrapper has `components/`, `hooks/` and `options/`. The core's option defaults stay inline in `normalizeOptions()`: they're its one table, and array constants cost bytes in every bundle. The builds bundle into one file, so barrels cost nothing, but the new declaration order moves brotli by a few bytes either way (§7), and `splitProps()` took 26 B of the React wrapper. |
+| Playground coverage (2026-11-20) | The whole playground is held at 100%, components and hooks included: Testing Library in happy-dom, fakes for `<Snowfall>` and `useSnowfall()`, a stubbed 2D context for the shape gallery, and fake timers for the hooks. Before, only the measuring code and the options logic were covered. |
+| Release beside the demo (2026-11-28) | The release jobs start once the tests pass instead of after the demo's deploy. On 2026-11-22 a GitHub Pages hiccup failed the deploy and held back 0.2.0 until the run was repeated; a re-run also fails while the earlier attempt's `github-pages` artifact exists, so it has to be deleted first. |
 | Playground panel (2026-11-28) | The panel keeps native form elements, styled to one look: they're accessible and work with the keyboard as they are, and the tests drive them directly. Sections fold as `<details>`, and Performance and Rendering start folded. A range is one slider with two thumbs: two range inputs underneath for the keyboard and screen readers, and a drag on the slider that moves the nearer thumb; when both thumbs meet, the drag's direction picks one. On/off fields are switches. React Hook Form, zod and shadcn/ui were considered and left out for now: the panel has no submit and no errors, no control but the seed can hold an invalid value, and shadcn would bring Tailwind and Radix and replace every field for a mostly visual gain. zod comes with a share link, whose input comes from outside; shadcn can come with a docs site. |
 | Code and share link (2026-11-28) | Below the snow, the playground shows the code for it, in React or plain JavaScript, with only the options that differ from the defaults, and copies it or a link to the setup. The link keeps the changed options in its hash, readable as `#mode=page&count=300`. Its values come from outside, so each one passes a zod schema built from the panel's slider bounds (`OPTION_BOUNDS`, which the sliders use too) before the playground takes it; a value that fails keeps its default. Without the bounds a link could ask for millions of flakes or a pixel ratio that runs out of memory. The playground's picture is a data URL, so the code names a file instead. The schemas use `zod/mini`: the code view, the link and the schemas add 9.5 KB gzip to the demo (80.4 → 89.9 KB), where full zod would add about 30 KB. |
 | Vue wrapper (2026-12-02) | Plain TypeScript with `defineComponent()` and `h()` instead of single-file components, so the package stays on TypeScript 7 and tsdown: vue-tsc crashes on TypeScript 7.0. Vue 3.5 or later. Booleans are declared with `default: undefined`, so an absent one keeps the core's default instead of turning `false`. Tests use Vue Test Utils, because @testing-library/vue hasn't had a release since 2024. Its budget is 650 B, like React's; it measures 610 B. |
@@ -681,7 +676,7 @@ Decided on 2026-11-07 unless a row gives another date.
 
 ## 11. Roadmap after 0.1.0
 
-Three milestones make the snow itself richer: measure first, then add new flakes, then let snow settle. The rules don't change: one branch and PR per milestone, a failing test before every fix, 100% coverage, a green `pnpm verify`, and a changeset for every package change. New exports are a minor bump, so M7 releases 0.2.0.
+Three milestones make the snow itself richer: measure first, then add new flakes, then let snow settle. The rules don't change: one branch and PR per milestone, a failing test before every fix, 100% coverage, a green `pnpm verify`, and a changeset for every package change. M6 shipped in 0.1.1; M7 and M8 added exports, a minor bump, and shipped together in 0.2.0.
 
 ### M6 · Performance baseline
 
@@ -757,22 +752,11 @@ createSnow({ size: [4, 12], shapes: [...crystals(8), { shape: dendrite, weight: 
   - Everything stays within 1.25 radii (the sprite contract, §5).
   - Detail needs room: at the default `size` of 2–5 px, detailed shapes read as dots, so the README and the playground suggest a size for each.
   - A shared internal helper draws the six rotated copies, wherever that saves bytes.
-- **Size.** `import { createSnow }` stays at 2.47 KB. The script build grows by about 0.6 KB, and its budget rises to the measured size plus a small margin, about 3.6 KB (§10).
 - **Playground.**
   - The Shapes panel gets the new shapes and a crystal count.
   - A gallery draws each shape large.
   - A preset shows the detailed shapes at a size where they read.
-- **Tests.**
-  - Browser tests for each shape, with pixel checks rather than screenshots (§8):
-    - it draws inside 1.25 radii, so the sprite's border stays transparent;
-    - it covers the expected share of its circle;
-    - it matches itself turned by 180° and mirrored across the horizontal axis, within an anti-aliasing tolerance.
-  - `crystals()`:
-    - the same arguments give the same shapes and the same pixels;
-    - different crystals differ;
-    - counts outside 1–32, or not whole, are normalized.
-  - The script build puts every new export on `Zimaleto`, and the React package re-exports them.
-  - Type tests cover `crystals()` in `shapes`.
+- **Tests** are in §8: pixel checks of each shape's sprite, `crystals()`, the script build's exports and the type tests.
 - **Docs and release.** The core README describes each shape and the size it needs. A `minor` changeset.
 - **Results** (2026-11-17).
   - **Owner review.** The first draft also had `plate`, `needle` and `sparkle`, and crystals drawn with even strokes and hexagonal plates at the tips. The owner found too many shapes that didn't look good: the plate read as a hexagon icon, the needle as a dash or rain, the sparkle as a glint rather than snow, and the plates at the tips as lollipops. M7 keeps three shapes and draws the crystals the way real ones look (§10).
@@ -834,32 +818,9 @@ createSnow({ ground: drift({ depth: 40 }) });
     - at the start of each draw, to copy the layer;
     - when the canvas is fitted, to resample.
   - The interface is internal. Only the core's own grounds implement it, so it can change in any release. `Ground` is exported as a type only.
-- **Size.**
-  - The calls cost an estimated 50–100 B in `import { createSnow }`. Savings in the engine come first; if they aren't enough, the budget rises to at most 2.6 KB (§10).
-  - The drift itself, about 0.5–0.7 KB, counts only in bundles that import it, under its own size-limit entry, `import { createSnow, drift }`.
-  - The script build's budget rises to the measured size plus a small margin, about 4.2 KB (§10).
-- **Code.** A new `ground/` module in the core, with CLAUDE.md's module list updated to match:
-  - `drift.ts`: the public factory and its options;
-  - `heightMap.ts`: settling, the angle of repose, resampling and melting. It's pure and unit-tested in Node;
-  - `driftLayer.ts`: the cached canvas layer.
-- **Tests.**
-  - Unit tests (Node) for the height map:
-    - a flake settles where it's drawn;
-    - it slides to a lower neighbor;
-    - neighboring columns never differ by more than the angle of repose allows;
-    - the depth never goes past `depth`;
-    - melting lowers every column and stops at zero;
-    - resampling keeps the profile;
-    - invalid options are normalized.
-  - Browser tests (Chromium), with the manual clock and a seed:
-    - after enough frames, the bottom rows are opaque and the rest isn't;
-    - the drift doesn't grow while stopped;
-    - `update({ ground: undefined })` clears it;
-    - a resize keeps it at the bottom;
-    - `destroy()` leaves a canvas target clear.
-  - Type tests cover `ground` and `drift()`.
-  - The React option list gains `ground`, which its type check enforces, and `isEqual` treats equal `drift()` calls as equal.
-  - The script build puts `drift` on `Zimaleto`.
+- **Size.** The drift counts only in bundles that import it, under its own size-limit entry, `import { createSnow, drift }`; the budgets are in §7 and §10.
+- **Code.** A new `ground/` module in the core (§3), with CLAUDE.md's module list updated to match.
+- **Tests** are in §8: the height map in Node, the drift in Chromium on the manual clock, the type tests, the React wrapper's `ground` and `isEqual`, and the script build's exports.
 - **Playground and docs.**
   - The playground gets a Drift section: on or off, depth, melt and a reset.
   - The READMEs explain `ground` and `drift()`.
