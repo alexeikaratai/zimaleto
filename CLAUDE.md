@@ -20,6 +20,7 @@ Vue and Angular wrappers come later as their own packages: `@zimaleto/zima-vue` 
 ## Workflow
 
 - One branch and one pull request per milestone (`m0-scaffold`, `m1-core`, …), opened against `main`. Stop after each milestone: the owner reviews and merges.
+- Smaller changes (fixes, docs, dependency updates) get a branch and a pull request of their own. Every pull request targets `main`, never another pull request's branch: a stacked one merged first lands in that branch instead of `main`.
 - `main` is protected: changes land only through pull requests with green CI. Never push to `main` or rewrite its history.
 - A milestone is done when its features are covered by tests and CI is green.
 - Before finishing any change, run `pnpm lint:fix && pnpm verify`. `verify` runs the same checks as CI: lint, typecheck, tests, build and size, and like CI it fails on lint and build warnings. The browser tests need Chromium, installed once with `pnpm exec playwright install chromium`.
