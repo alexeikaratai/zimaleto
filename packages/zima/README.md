@@ -2,7 +2,7 @@
 
 Tiny canvas snowfall for the web: zero dependencies, safe to import during server rendering, about 2.5 KB brotli.
 
-[Live demo](https://alexeikaratai.github.io/zimaleto/) · [React wrapper](https://github.com/alexeikaratai/zimaleto/tree/main/packages/zima-react) · [Examples](https://github.com/alexeikaratai/zimaleto/tree/main/examples)
+[Live demo](https://alexeikaratai.github.io/zimaleto/) · [React wrapper](https://github.com/alexeikaratai/zimaleto/tree/main/packages/zima-react) · [Vue wrapper](https://github.com/alexeikaratai/zimaleto/tree/main/packages/zima-vue) · [Examples](https://github.com/alexeikaratai/zimaleto/tree/main/examples)
 
 ## Install
 

@@ -51,9 +51,48 @@ function componentSnippet(codes: OptionCode[], isFullscreen: boolean, imports: s
     return `${importLine(["Snowfall", ...imports], "react")}\n\n${element}\n`;
 }
 
+/** A prop in a Vue template: kebab-case, a string as a plain attribute, anything else bound with single quotes inside. */
+function vueAttribute({ name, value }: OptionCode): string {
+    const attribute = name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+
+    return value.startsWith('"') ? `${attribute}=${value}` : `:${attribute}="${value.replaceAll('"', "'")}"`;
+}
+
+function vueFile(script: string[], template: string): string {
+    const lines = ['<script setup lang="ts">', ...script, "</script>", "", "<template>", template, "</template>", ""];
+
+    return lines.join("\n");
+}
+
+function vueComposableSnippet(codes: OptionCode[], imports: string[]): string {
+    const options = codes.length === 0 ? "" : `, ${objectLiteral(codes)}`;
+
+    return vueFile(
+        [
+            importLine(["useSnowfall", ...imports], "vue"),
+            'import { useTemplateRef } from "vue";',
+            "",
+            'const canvas = useTemplateRef<HTMLCanvasElement>("canvas");',
+            `useSnowfall(canvas${options});`,
+        ],
+        `${INDENT}<canvas ref="canvas" />`,
+    );
+}
+
+function vueComponentSnippet(codes: OptionCode[], isFullscreen: boolean, imports: string[]): string {
+    const attributes = [...(isFullscreen ? ["fullscreen"] : []), ...codes.map(vueAttribute)];
+    const attributeLines = attributes.map((attribute) => `${INDENT}${INDENT}${attribute}`);
+    const element =
+        attributes.length === 0
+            ? `${INDENT}<Snowfall />`
+            : [`${INDENT}<Snowfall`, ...attributeLines, `${INDENT}/>`].join("\n");
+
+    return vueFile([importLine(["Snowfall", ...imports], "vue")], element);
+}
+
 /**
  * The code that makes the snow the playground shows: the import and the call for the target, with every option that
- * differs from the defaults. React gets `<Snowfall>`, or `useSnowfall()` on a canvas; plain JavaScript gets
+ * differs from the defaults. React and Vue get `<Snowfall>`, or `useSnowfall()` on a canvas; plain JavaScript gets
  * `createSnow()`.
  */
 export function toSnippet(options: PlaygroundOptions, mode: TargetMode, flavor: CodeFlavor): string {
@@ -62,6 +101,12 @@ export function toSnippet(options: PlaygroundOptions, mode: TargetMode, flavor: 
 
     if (flavor === "javascript") {
         return javascriptSnippet(codes, mode, imports);
+    }
+
+    if (flavor === "vue") {
+        return mode === "canvas"
+            ? vueComposableSnippet(codes, imports)
+            : vueComponentSnippet(codes, mode === "page", imports);
     }
 
     return mode === "canvas" ? hookSnippet(codes, imports) : componentSnippet(codes, mode === "page", imports);

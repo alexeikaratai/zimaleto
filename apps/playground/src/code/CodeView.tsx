@@ -11,7 +11,7 @@ export type CodeViewProps = {
     mode: TargetMode;
 };
 
-/** The code for the snow on show, in React or plain JavaScript, and buttons that copy it or a link to this setup. */
+/** The code for the snow on show, in React, Vue or plain JavaScript, and buttons that copy it or a link to this setup. */
 export function CodeView({ options, mode }: CodeViewProps): ReactElement {
     const [flavor, setFlavor] = useState<CodeFlavor>("react");
     const { status, copy } = useCopy();

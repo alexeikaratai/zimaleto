@@ -1,0 +1,77 @@
+{
+    "name": "@zimaleto/zima-vue",
+    "version": "0.2.0",
+    "description": "Vue wrapper for zima, a tiny canvas snowfall",
+    "keywords": [
+        "snow",
+        "snowfall",
+        "canvas",
+        "animation",
+        "winter",
+        "vue"
+    ],
+    "homepage": "https://github.com/alexeikaratai/zimaleto/tree/main/packages/zima-vue#readme",
+    "bugs": "https://github.com/alexeikaratai/zimaleto/issues",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/alexeikaratai/zimaleto.git",
+        "directory": "packages/zima-vue"
+    },
+    "license": "MIT",
+    "author": "alexeikaratai",
+    "type": "module",
+    "sideEffects": false,
+    "files": [
+        "dist"
+    ],
+    "exports": {
+        ".": "./src/index.ts",
+        "./package.json": "./package.json"
+    },
+    "publishConfig": {
+        "access": "public",
+        "exports": {
+            ".": "./dist/index.js",
+            "./package.json": "./package.json"
+        }
+    },
+    "scripts": {
+        "build": "tsdown",
+        "typecheck": "tsc",
+        "test": "vitest run --coverage",
+        "test:unit": "vitest run --project unit",
+        "size": "size-limit"
+    },
+    "dependencies": {
+        "@zimaleto/zima": "workspace:^"
+    },
+    "peerDependencies": {
+        "vue": "^3.5"
+    },
+    "devDependencies": {
+        "@arethetypeswrong/core": "catalog:",
+        "@size-limit/preset-small-lib": "catalog:",
+        "@types/node": "catalog:",
+        "@vitest/coverage-v8": "catalog:",
+        "@vue/test-utils": "^2.6.0",
+        "happy-dom": "catalog:",
+        "publint": "catalog:",
+        "size-limit": "catalog:",
+        "tsdown": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+        "vue": "catalog:"
+    },
+    "size-limit": [
+        {
+            "name": "import { Snowfall }",
+            "path": "dist/index.js",
+            "import": "{ Snowfall }",
+            "limit": "700 B",
+            "ignore": [
+                "@zimaleto/zima",
+                "vue"
+            ]
+        }
+    ]
+}
