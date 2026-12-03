@@ -2,7 +2,7 @@
 
 > Tiny, zero-dependency canvas snowfall. Framework-agnostic TypeScript core + thin framework wrappers (React and Vue; Angular next).
 
-Status: **0.3.1 released**, with M9 · Vue since 0.3.0 (§12); **M10 · Angular** planned (§12) · Last updated: 2026-12-10 · Repo: [alexeikaratai/zimaleto](https://github.com/alexeikaratai/zimaleto) · npm: `@zimaleto/*`
+Status: **0.3.2 released**, with M9 · Vue since 0.3.0 (§12); **M10 · Angular** in progress after its spike (§12) · Last updated: 2026-12-13 · Repo: [alexeikaratai/zimaleto](https://github.com/alexeikaratai/zimaleto) · npm: `@zimaleto/*`
 
 Working rules and code style: [CLAUDE.md](CLAUDE.md).
 
@@ -900,23 +900,63 @@ useSnowfall(canvas, () => ({ density: 0.5, paused: isPaused.value }));
 ```html
 <zima-snowfall fullscreen [count]="200" [wind]="15" [shapes]="shapes" [paused]="isPaused()" />
 
-<!-- or bring your own canvas, which needs a CSS size -->
+<!-- or on your own element; a <canvas> needs a CSS size -->
 <canvas [zimaSnowfall]="{ density: 0.5 }" style="width: 100%; height: 300px"></canvas>
 ```
 
-- **Standalone and signal-based.** The component has a signal input for every core option, plus `fullscreen` and `paused` with `booleanAttribute`, so a bare attribute works. The `zimaSnowfall` directive takes the options as one input and is the counterpart of `useSnowfall()`. Both work in zoneless apps and in apps with zone.js.
-- **Lifecycle.** The snowfall is created in `afterNextRender()`, which runs only in the browser, so server rendering is safe, and destroyed through `DestroyRef`. An `effect()` sends the changed inputs to `update()`. The core's frame loop starts outside Angular's zone (`NgZone.runOutsideAngular()`), so apps with zone.js don't run change detection on every frame.
-- **Build.** ng-packagr builds the Angular Package Format (FESM2022 and types, partially compiled), so the package is built outside tsdown and wired into Turborepo as its own `build`; publint and attw run after it. The package takes TypeScript 6 from a named catalog. If Angular supports TypeScript 7 by then, it doesn't.
-- **Size.** Measured on the FESM bundle without the core and `@angular/*`. Partial compilation keeps metadata in the output, so it will be larger than React's; the owner sets the budget from the measured size.
-- **Example.** `examples/angular`, an Angular CLI app that CI builds. `@angular/build` depends on esbuild and `@parcel/watcher`, and optionally on lmdb, which run install scripts. `strictDepBuilds` refuses them until `allowBuilds` names them, so the owner decides on each before the example lands (§7, Supply chain).
+- **Angular 21 or later** (`peerDependencies["@angular/core"]: "^21.0.0 || ^22.0.0"`), the majors Angular supports on 2026-12-03. The package needs only `@angular/core`.
+- **Standalone and signal-based.**
+  - `Snowfall` (`<zima-snowfall>`) has a signal input for every core option, plus `fullscreen` and `paused`.
+  - The boolean inputs use `booleanAttribute`, so a bare attribute is `true`. An absent one stays `undefined` and keeps the core's default, because Angular applies the transform only to bound values.
+  - `SnowfallDirective` (`[zimaSnowfall]`) takes the options as one input, `paused` included, and is the counterpart of `useSnowfall()`. A bare `zimaSnowfall` means the default options. It works on any element: the core draws on a `<canvas>` and adds a canvas inside anything else (§5).
+  - Both work in zoneless apps and in apps with zone.js.
+- **The host is the layer.**
+  - The component's template is empty. Its host element gets `aria-hidden="true"` and the layout: `display: block; position: absolute; inset: 0; pointer-events: none`, or `position: fixed; z-index: 9999` with `fullscreen`.
+  - The core adds the canvas inside the host, as it does for any element that isn't a canvas.
+  - `class` and `style` on `<zima-snowfall>` style that layer. A static `style` wins over the layout bindings, because Angular ranks template styles above host bindings.
+- **Lifecycle.** The component and the directive share `connectSnowfall(element, options)`, which runs in their constructors:
+  - An `effect()` compares the options by value and sends the changed ones to `update()` and `paused` to `start()` or `stop()`.
+  - `afterNextRender()` creates the snowfall from the latest options once the view is in the DOM. It never runs on the server, so server rendering gives the empty host.
+  - `DestroyRef` destroys the snowfall.
+  - Every call into the core runs in `NgZone.runOutsideAngular()`, so apps with zone.js don't run change detection on every frame.
+  - Angular inputs compare by reference, so an array edited in place isn't seen. The README says to pass a new one, as with signals.
+- **Build.**
+  - ng-packagr builds the Angular Package Format into `dist`: a FESM2022 bundle with partial declarations, its types, and a `package.json` with `exports`.
+  - TypeScript 6 comes from a named catalog.
+  - `publishConfig.directory: "dist"` does two things: `pnpm pack` and `pnpm stage publish` take that folder and rewrite `workspace:^`, and pnpm links the package to it in the workspace (`linkDirectory` defaults to `true`).
+  - The package's own `package.json` has no `exports`, because ng-packagr warns about them.
+  - ng-packagr adds `tslib` to the dependencies; Angular depends on it already.
+  - publint and attw check `dist`.
+- **Tests.**
+  - Vitest compiles the components with Analog's Vite plugin (`@analogjs/vite-plugin-angular`), which takes the compiler from `@angular/build`.
+  - Plain JIT can't see signal inputs (NG0303), and the Angular CLI's runner can't join the root `projects` config.
+  - TestBed is set up by hand and runs zoneless, so `@analogjs/vitest-angular` isn't needed.
+  - Two projects:
+    - `unit` runs in happy-dom with the core mocked.
+    - `ssr` renders with `@angular/platform-server` and the real core. It loads `@angular/compiler`, because Vitest doesn't link Angular's own partially compiled packages.
+  - `typecheck` runs `ngc` with `noEmit`, so test templates are checked with `strictTemplates` too.
+- **Size.** Brotli, without the core and `@angular/*`:
+  - From the FESM, `import { Snowfall }` measures 1,652 B. The directive alone measures 1,650 B, because the FESM's dev-only metadata keeps both.
+  - After an app's linker in production mode, the component is 1,028 B and the directive 608 B.
+  - size-limit measures the FESM. The owner sets the budget.
+- **Example.**
+  - `examples/angular` is an Angular CLI app (`@angular/build:application`) with snow and a drift in the hero and a Stop button.
+  - It reads the build through the `dist` link, so Turborepo builds the package first, and the app's linker processes it as it would for users.
+  - The CLI would also compile the source reached through `exports`, but the package can't have them (see Build).
+- **Install scripts.** The Angular tools bring four:
+  - `esbuild`, from ng-packagr, Vite and `@angular/build`;
+  - `@parcel/watcher`, through sass;
+  - `lmdb` and `msgpackr-extract`, for the optional persistent cache of `@angular/build`.
+
+  The library build, the tests, and the example's build and dev server all work without them, so `allowBuilds` lists all four as `false` (owner's decision, §7).
 - **Playground.** The code view gets an Angular tab.
 - **Release.** A `minor` changeset, with the placeholder and the trusted publisher for the new package first, as in M9.
-- **The spike.** M10 starts by answering these, and the answers go into this section before the rest is built:
-  1. Does `<zima-snowfall>` render its canvas inside the host element, or is it a component on a `<canvas>` (`<canvas zimaSnowfall fullscreen>`), so that `class` and `style` reach the canvas?
-  2. How does Vitest compile the components: the Angular CLI's Vitest runner, Analog's Vite plugin, or JIT compilation? The choice should need no extra plugin if possible, and keep the root `projects` config and coverage. The SSR test uses `@angular/platform-server`.
-  3. Which Angular majors does the partially compiled output support? The peer range should cover the majors Angular still supports, 21 and 22 on 2026-12-02.
-  4. Does the example read the library's source, through tsconfig paths, or its build?
-  5. Which install scripts does the example's tooling need, and which can it do without?
+- **The spike (2026-12-03)** answered five questions with a prototype, which the bullets above describe:
+  1. **Where the canvas goes.** The host is the layer, and the core adds the canvas. A TestBed test showed that `class` and a static `style` on `<zima-snowfall>` reach it.
+  2. **How Vitest compiles the components.** With Analog's plugin. Plain JIT fails on signal inputs, and the CLI runner stays outside the root `projects` config.
+  3. **Which Angular majors the build supports.** 21 and 22. Built with 22.3.2, the FESM was linked by 21.2.27's linker, rendered on the server and run in happy-dom with 21.2.27. The highest `minVersion` in its declarations is 17.1.0.
+  4. **Whether the example reads the source or the build.** The build, through the `dist` link. In Chromium it snows, the drift builds, and Stop and Start work.
+  5. **Which install scripts are needed.** None of the four.
 
 ## 13. Beyond snow (vision)
 
