@@ -26,6 +26,12 @@ catalog:
     vitest: ^5.1.2
     vue: ^3.5.46
 
+# js-beautify 2.0.3, which @vue/test-utils depends on, pins glob 13 and editorconfig 3 with minimatch 10, all with
+# advisories that Dependabot can't fix. These move them to the fixed majors until js-beautify updates.
+overrides:
+    js-beautify>glob: ^14.0.6
+    editorconfig>minimatch: ^11.0.8
+
 # Supply-chain checks. pnpm 12 defaults to the first three already; they're spelled out so that a change of defaults
 # can't loosen them.
 # Versions younger than a day aren't installed, which is how long a malicious release usually survives.
