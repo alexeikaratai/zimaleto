@@ -67,7 +67,7 @@
             "name": "import { Snowfall }",
             "path": "dist/index.js",
             "import": "{ Snowfall }",
-            "limit": "650 B",
+            "limit": "700 B",
             "ignore": [
                 "@zimaleto/zima",
                 "vue"

@@ -1,6 +1,6 @@
 # @zimaleto/zima-vue
 
-Vue 3.5 wrapper for [@zimaleto/zima](https://github.com/alexeikaratai/zimaleto/tree/main/packages/zima), a tiny canvas snowfall. It adds ≤ 650 B on top of the core.
+Vue 3.5 wrapper for [@zimaleto/zima](https://github.com/alexeikaratai/zimaleto/tree/main/packages/zima), a tiny canvas snowfall. It adds ≤ 700 B on top of the core.
 
 [Live demo](https://alexeikaratai.github.io/zimaleto/) · [Vue example](https://github.com/alexeikaratai/zimaleto/tree/main/examples/vue)
 

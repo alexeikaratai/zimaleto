@@ -12,7 +12,7 @@ Read [PLAN.md](PLAN.md) before starting any task. It holds the architecture, the
 |---|---|---|
 | `packages/zima` | `@zimaleto/zima` | Framework-agnostic core: zero dependencies, ≤ 2.55 KB brotli |
 | `packages/zima-react` | `@zimaleto/zima-react` | React 19 wrapper, ≤ 650 B on top of the core |
-| `packages/zima-vue` | `@zimaleto/zima-vue` | Vue 3.5 wrapper, ≤ 650 B on top of the core |
+| `packages/zima-vue` | `@zimaleto/zima-vue` | Vue 3.5 wrapper, ≤ 700 B on top of the core |
 | `apps/playground` | — | Vite + React app for manual tuning and performance measurements, deployed to GitHub Pages |
 | `examples/vanilla`, `examples/nextjs`, `examples/vue` | — | Vite without a framework, the Next.js App Router, and Vite with Vue; built in CI |
 
