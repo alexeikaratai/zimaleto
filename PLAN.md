@@ -2,7 +2,7 @@
 
 > Tiny, zero-dependency canvas snowfall. Framework-agnostic TypeScript core + thin framework wrappers (React and Vue; Angular next).
 
-Status: **0.2.0 released** with M7 and M8 (§11); **M9 · Vue** in review, and **M10 · Angular** planned (§12) · Last updated: 2026-12-02 · Repo: [alexeikaratai/zimaleto](https://github.com/alexeikaratai/zimaleto) · npm: `@zimaleto/*`
+Status: **0.3.0 released** with M9 · Vue (§12); **M10 · Angular** planned (§12) · Last updated: 2026-12-09 · Repo: [alexeikaratai/zimaleto](https://github.com/alexeikaratai/zimaleto) · npm: `@zimaleto/*`
 
 Working rules and code style: [CLAUDE.md](CLAUDE.md).
 
@@ -36,6 +36,7 @@ Versions are the latest on the public npm registry as of 2026-11-28 and are neve
 | UI | React / React DOM | 19.3.x | wrapper peer: `^19` |
 | UI | Vue | 3.5.x | wrapper peer: `^3.5` |
 | Types | @types/react / @types/react-dom / @types/node | 19.3.x / 19.3.x / 26.6.x | React ships without types; Node types are for the `dist` tests, which read the built files |
+| Build checks | acorn | 8.19.x | the `dist` tests parse each build as ES2020 (§4) |
 | Playground | Vite + @vitejs/plugin-react | 8.4.x / 6.3.x | also deployed as the demo on GitHub Pages |
 | Playground: share link | zod (`zod/mini`) | 4.6.x | checks the values a share link brings in; only the playground uses it |
 | Example app | Next.js | 16.4.x | the App Router example; `next build` type-checks with TypeScript 7 |
@@ -114,6 +115,7 @@ zimaleto/
 │  │  │     ├─ index.test.ts           # the entry imports in Node without touching the DOM
 │  │  │     ├─ index.browser.test.ts   # createSnow() with real frames
 │  │  │     ├─ iife.dist.test.ts       # runs the <script> build in an empty node:vm context
+│  │  │     ├─ es2020.dist.test.ts     # both builds parse as ES2020
 │  │  │     ├─ api.test-d.ts           # type tests for the public API
 │  │  │     └─ support/                # manual clock, media stubs, DOM and canvas helpers
 │  │  ├─ README.md, LICENSE    # npm packs only what's inside the package folder
@@ -128,6 +130,7 @@ zimaleto/
 │  │  │  └─ __tests__/
 │  │  │  │  ├─ index.test.ts           # re-exports of the core shapes
 │  │  │  │  ├─ directive.dist.test.ts  # the built entry starts with "use client"
+│  │  │  │  ├─ es2020.dist.test.ts     # the build parses as ES2020
 │  │  │  │  ├─ props.test-d.ts
 │  │  │  │  └─ support/snowMock.ts     # the mocked core shared by the tests
 │  │  ├─ README.md, LICENSE
@@ -139,9 +142,9 @@ zimaleto/
 │     │  ├─ components/        # <Snowfall>, its runtime prop declarations and layout constants
 │     │  ├─ composables/       # useSnowfall()
 │     │  ├─ options/           # SnowfallOptions, isEqual(), changedOptions(), snapshot()
-│     │  └─ __tests__/         # re-exports, type tests, support/snowMock.ts
+│     │  └─ __tests__/         # re-exports, type tests, the ES2020 build check, support/snowMock.ts
 │     ├─ README.md, LICENSE
-│     ├─ vitest.config.ts      # one project: unit (happy-dom), with the SSR and type tests
+│     ├─ vitest.config.ts      # projects: unit (happy-dom), with the SSR and type tests, and dist (Node)
 │     └─ tsdown.config.ts
 ├─ apps/
 │  └─ playground/              # Vite + React app with live option controls; the demo
@@ -183,10 +186,10 @@ Later: `packages/zima-angular` and `examples/angular` (M10), and `apps/docs`.
 - **tsdown config:** `platform: "browser"`, `publint: true`, `attw: true` (its default `esm-only` profile fits ESM-only packages). Both checks only warn by default, so `failOnWarn: true` turns any build warning into a failure, locally as in CI. The dev loop never runs tsdown, so this costs nothing while working. tsdown packs the package with the detected package manager (`pnpm pack`), so the checks see `publishConfig.exports`. The React build suppresses Rolldown's warning that bundling may drop `"use client"`: a single entry chunk keeps it, and a `dist` test checks that.
 - **`biome.json`** (the rules are in CLAUDE.md): formatter with 4-space indent, line width 120, double quotes, semicolons, JSX `attributePosition: "multiline"`; import organizing on; `preset: "recommended"` plus the `react` domain; rules that enforce CLAUDE.md (`type` over `interface`, no `enum`, `import type`/`export type`, no `any`); `style/noDefaultExport` on, with an override for config files and the Next.js example's `page.tsx` and `layout.tsx`, which need a default export. Another override turns off `noUnusedImports` and `noUnusedVariables` in `.vue` files: Biome reads only their script, so names used in the template look unused. Its full Vue support is still experimental. It reads `.gitignore` and skips `.claude/`. Markdown formatting is off, because it pads every table row to the widest cell. `pnpm lint` passes `--error-on-warnings`, because some recommended rules, such as unused imports and focused tests, only warn.
 - **Pre-commit hook.** husky runs `biome check --write --staged --error-on-warnings --no-errors-on-unmatched` and re-stages the fixed files. It re-stages whole files, so it refuses to run while a staged file also has unstaged changes. CI runs the same check on every file.
-- **`tsconfig.base.json`:** `target: ES2022`, `module: ESNext`, `moduleResolution: bundler`, `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` (so the public types say where `undefined` is allowed), `isolatedDeclarations`, `verbatimModuleSyntax`, `jsx: react-jsx`, `noEmit` (tsdown does the emitting), `lib: [ES2022, DOM, DOM.Iterable]`.
+- **`tsconfig.base.json`:** `target: ES2022`, `module: ESNext`, `moduleResolution: bundler`, `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` (so the public types say where `undefined` is allowed), `isolatedDeclarations`, `verbatimModuleSyntax`, `jsx: react-jsx`, `noEmit` (tsdown does the emitting), `lib: [ES2022, DOM, DOM.Iterable]`. The packages narrow `lib` to ES2020, so TypeScript rejects built-ins their browser target lacks, such as `Array.prototype.at()` and `Object.hasOwn()`; the playground and the examples keep ES2022.
 - **Editor.** `.vscode/extensions.json` is committed and recommends the Biome extension. `.vscode/settings.json` holds personal settings, so it's gitignored; M0 adds Biome as the default formatter and `importModuleSpecifierEnding: "minimal"` to the local copy.
 - **`.gitignore`** also covers other personal tool settings, such as `.claude/settings.local.json`. **`.gitattributes`** checks text files out with LF endings, which Biome expects, on Windows too.
-- **Browser target:** ES2022 output, which covers evergreen browsers from roughly 2022 on. No polyfills.
+- **Browser target:** ES2020, in the build output and in the built-ins the packages call, which covers browsers from roughly 2020 on: Chrome 80, Firefox 74 and Safari 14, the first Safari with `matchMedia().addEventListener()`. No polyfills. Each package's `dist` test parses its build as ES2020 with acorn, because the minifier writes newer syntax, such as `||=`, whenever the target allows it. Lowered from ES2022 in 0.3.1 (§10).
 
 ### Root scripts
 
@@ -351,10 +354,10 @@ The Vue wrapper (M9) follows the same rules; how it differs is in §12.
 - **Package metadata.** Each package has its own `README.md` and a copy of `LICENSE`, because npm packs only what's inside the package folder. `repository` (with `directory`), `homepage` and `bugs` point to the GitHub repo; npm rejects provenance when `repository.url` doesn't match the repo that publishes.
 - **Core also ships `dist/zimaleto.iife.js`** for `<script>` and CDN use (unpkg, jsDelivr), exposing `window.Zimaleto`. The `unpkg` and `jsdelivr` fields in `package.json` point to it. tsdown builds it from the same entry as a second config, minified and without `Symbol.toStringTag`, and size-limit measures the file as it is (`rolldown: false`).
 - **Size budgets** (size-limit, enforced in CI). A budget is never raised without the owner's approval.
-  - `@zimaleto/zima`, `import { createSnow }` (includes the default `dot`): ≤ 2.55 KB brotli (raised from 2 KB in M2 and 2.5 KB in M8, see §10). It measures 2,510 B as of 2026-11-28, as it did after M8, where the ground hook took 37 B. The module layout and bundler updates move it by a few bytes either way.
-  - `@zimaleto/zima`, `import { createSnow, drift }`: ≤ 3.4 KB brotli. It measures 3,362 B as of 2026-11-28 (3,347 B after M8), so the drift costs 852 B where it's imported.
-  - `@zimaleto/zima`, `<script>` build with every export: ≤ 4.3 KB brotli (raised from 3 KB in M7 and 3.5 KB in M8, see §10). It measures 4,266 B as of 2026-11-28, as it did after M8.
-  - `@zimaleto/zima-react`, `import { Snowfall }` excluding core and React: ≤ 650 B brotli (raised from 500 B in M3, see §10). It measures 630 B since the module layout, which moved the prop splitting into `splitProps()` (604 B after M8).
+  - `@zimaleto/zima`, `import { createSnow }` (includes the default `dot`): ≤ 2.55 KB brotli (raised from 2 KB in M2 and 2.5 KB in M8, see §10). It measures 2,513 B as of 2026-12-09: 2,510 B after M8, where the ground hook took 37 B, and 3 B for the ES2020 target (§4), which has no `Array.prototype.at()`. The module layout and bundler updates move it by a few bytes either way.
+  - `@zimaleto/zima`, `import { createSnow, drift }`: ≤ 3.4 KB brotli. It measures 3,358 B as of 2026-12-09 (3,347 B after M8), so the drift costs 845 B where it's imported.
+  - `@zimaleto/zima`, `<script>` build with every export: ≤ 4.3 KB brotli (raised from 3 KB in M7 and 3.5 KB in M8, see §10). It measures 4,259 B as of 2026-12-09 (4,266 B after M8).
+  - `@zimaleto/zima-react`, `import { Snowfall }` excluding core and React: ≤ 650 B brotli (raised from 500 B in M3, see §10). It measures 622 B as of 2026-12-09: 604 B after M8, 630 B once the module layout moved the prop splitting into `splitProps()`, and 8 B less since `splitProps()` tells option names by their `true` value instead of calling `Object.hasOwn()`, which the ES2020 target lacks (§4).
   - `@zimaleto/zima-vue`, `import { Snowfall }` excluding core and Vue: ≤ 700 B brotli (raised from 650 B in M9, see §10). It measures 647 B (M9).
 - **Versioning.** Changesets in **fixed** mode for the `@zimaleto/zima*` packages while on 0.x (the private playground stays out). One version for all packages is simpler for users.
 - **Publishing.** Four jobs at the end of the CI workflow on `main` release the packages, after the tests and beside the demo's deploy. They're split so that no job holds both a token that writes to GitHub and the OIDC token that stages on npm, and only the stage job builds anything:
@@ -542,6 +545,7 @@ The whole playground is tested, components included. The numbers of the performa
 
 - **Core:** running `dist/zimaleto.iife.js` in a bare `node:vm` context doesn't touch the DOM, and it puts `createSnow`, every shape and `drift` on `Zimaleto`.
 - **React (M3):** the built entry file starts with `"use client"`.
+- **Every package (0.3.1):** each built file parses as ES2020 with acorn: the ESM entry as a module, the core's `<script>` build as a script.
 
 ### Type tests
 
@@ -672,6 +676,7 @@ Decided on 2026-11-07 unless a row gives another date.
 | Vue wrapper (2026-12-02) | Plain TypeScript with `defineComponent()` and `h()` instead of single-file components, so the package stays on TypeScript 7 and tsdown: vue-tsc crashes on TypeScript 7.0. Vue 3.5 or later. Booleans are declared with `default: undefined`, so an absent one keeps the core's default instead of turning `false`. Tests use Vue Test Utils, because @testing-library/vue hasn't had a release since 2024. Its budget is 700 B: it measures 647 B, and React's 650 B would leave 3 B for the next change. The composable copies the options, so an array edited in place still counts as a change. |
 | Angular wrapper (2026-12-02) | ng-packagr with TypeScript 6 from a named catalog, because the Angular compiler accepts only TypeScript 6.0; the rest of the repo stays on 7. The snow runs outside Angular's zone. M10 starts with a spike (§12). |
 | Wrapper code (2026-12-02) | Each wrapper keeps its own copy of `isEqual()` and the option diff, about 30 lines, instead of a shared private package that every wrapper's build would have to bundle and test. |
+| Browser target (2026-12-09) | ES2020 instead of ES2022 for the core and the wrappers, because sites that still get visitors on browsers from 2020 and 2021 crashed on `Array.prototype.at()` and `Object.hasOwn()`. The packages' `lib` is ES2020, and a `dist` test parses each build as ES2020. It costs 3 B in `import { createSnow }`. The React wrapper tells option names by their `true` value, because inherited names such as `toString` are functions: Biome's `noPrototypeBuiltins` rewrites `hasOwnProperty.call()` into `Object.hasOwn()`, and the value check is 8 B smaller anyway. Ships in 0.3.1. |
 
 ---
 

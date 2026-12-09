@@ -7,7 +7,8 @@ export function splitProps(props: NamedValues): [options: NamedValues, canvasPro
     const canvasProps: NamedValues = {};
 
     for (const [name, value] of Object.entries(props)) {
-        if (Object.hasOwn(OPTION_NAMES, name)) {
+        // Inherited names such as toString read as functions, never true, so this needs no Object.hasOwn() (ES2022).
+        if (OPTION_NAMES[name] === true) {
             options[name] = value;
         } else {
             canvasProps[name] = value;

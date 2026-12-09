@@ -18,7 +18,7 @@ export function pickShape(shapes: WeightedShape[], random: Random): Shape {
     }
 
     // Rounding can leave a sliver past the total weight, which goes to the last shape.
-    return (shapes.at(-1) as WeightedShape).shape;
+    return (shapes[shapes.length - 1] as WeightedShape).shape;
 }
 
 /** Gives a flake a new size, speed, opacity, color, shape and motion from the settings, keeping its position. */

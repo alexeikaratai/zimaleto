@@ -4,7 +4,7 @@ export default defineConfig([
     {
         entry: "src/index.ts",
         platform: "browser",
-        target: "es2022",
+        target: "es2020",
         dts: true,
         exports: { devExports: true },
         publint: true,
@@ -17,7 +17,7 @@ export default defineConfig([
         format: "iife",
         globalName: "Zimaleto",
         platform: "browser",
-        target: "es2022",
+        target: "es2020",
         minify: true,
         // The global needs no Symbol.toStringTag, and leaving it out saves bytes.
         outputOptions: { generatedCode: { symbols: false } },
