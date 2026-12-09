@@ -22,10 +22,19 @@ export default defineConfig({
                     name: "unit",
                     environment: "happy-dom",
                     include: ["src/**/__tests__/*.test.ts"],
+                    exclude: ["src/**/__tests__/*.dist.test.ts"],
                     typecheck: {
                         enabled: true,
                         include: ["src/**/__tests__/*.test-d.ts"],
                     },
+                },
+            },
+            {
+                extends: true,
+                test: {
+                    name: "dist",
+                    environment: "node",
+                    include: ["src/**/__tests__/*.dist.test.ts"],
                 },
             },
         ],

@@ -1,10 +1,10 @@
-import type { SnowfallOptions } from "./types";
+import type { NamedValues, SnowfallOptions } from "./types";
 
 /**
  * Props with these names configure the snowfall; every other prop goes to the canvas.
- * The type fails the build when the core gains an option that isn't listed here.
+ * `satisfies` fails the build when the core gains an option that isn't listed here.
  */
-export const OPTION_NAMES: Record<keyof SnowfallOptions, true> = {
+export const OPTION_NAMES: NamedValues = {
     count: true,
     density: true,
     size: true,
@@ -24,4 +24,4 @@ export const OPTION_NAMES: Record<keyof SnowfallOptions, true> = {
     pauseWhenHidden: true,
     seed: true,
     paused: true,
-};
+} satisfies Record<keyof SnowfallOptions, true>;

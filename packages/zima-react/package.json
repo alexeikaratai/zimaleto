@@ -63,6 +63,7 @@
         "@types/react": "catalog:",
         "@types/react-dom": "catalog:",
         "@vitest/coverage-v8": "catalog:",
+        "acorn": "catalog:",
         "happy-dom": "catalog:",
         "publint": "catalog:",
         "react": "catalog:",

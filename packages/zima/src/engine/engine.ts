@@ -212,7 +212,7 @@ export function createEngine(target: HTMLElement | undefined, initialOptions: Sn
 
     const resizeObserver = new ResizeObserver(refresh);
     const intersectionObserver = new IntersectionObserver((entries) => {
-        isOffscreen = !entries.at(-1)?.isIntersecting;
+        isOffscreen = !entries[entries.length - 1]?.isIntersecting;
         syncLoop();
     });
 

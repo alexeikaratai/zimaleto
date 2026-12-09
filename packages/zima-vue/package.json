@@ -54,6 +54,7 @@
         "@types/node": "catalog:",
         "@vitest/coverage-v8": "catalog:",
         "@vue/test-utils": "^2.6.0",
+        "acorn": "catalog:",
         "happy-dom": "catalog:",
         "publint": "catalog:",
         "size-limit": "catalog:",
