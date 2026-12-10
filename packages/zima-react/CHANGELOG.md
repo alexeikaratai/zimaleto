@@ -1,5 +1,13 @@
 # @zimaleto/zima-react
 
+## 0.3.2
+
+### Patch Changes
+
+- [#26](https://github.com/alexeikaratai/zimaleto/pull/26) [`52f7186`](https://github.com/alexeikaratai/zimaleto/commit/52f7186b9f2476eb4c83703217b9f77d856c0324) Thanks [@alexeikaratai](https://github.com/alexeikaratai)! - Depend on the exact version of `@zimaleto/zima` that the wrapper is released with, instead of a `^` range, so pinning a wrapper also pins the core it was tested with.
+- Updated dependencies []:
+  - @zimaleto/zima@0.3.2
+
 ## 0.3.1
 
 ### Patch Changes
