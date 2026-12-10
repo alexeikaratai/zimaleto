@@ -43,7 +43,7 @@
         "size": "size-limit"
     },
     "dependencies": {
-        "@zimaleto/zima": "workspace:^"
+        "@zimaleto/zima": "workspace:*"
     },
     "peerDependencies": {
         "@types/react": "^19",
