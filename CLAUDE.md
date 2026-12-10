@@ -112,4 +112,4 @@ Biome is the only formatter and linter: no Prettier, no ESLint. The settings liv
 ## Constraints
 
 - The core has zero runtime dependencies and is SSR-safe: nothing touches `window` or `document` at import time.
-- Wrappers depend on the core as a regular dependency and re-export its shapes and types. They never bundle it.
+- Wrappers depend on the core as a regular dependency at their own exact version (`workspace:*`) and re-export its shapes and types. They never bundle it.

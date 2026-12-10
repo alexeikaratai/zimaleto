@@ -2,7 +2,7 @@
 
 > Tiny, zero-dependency canvas snowfall. Framework-agnostic TypeScript core + thin framework wrappers (React and Vue; Angular next).
 
-Status: **0.3.0 released** with M9 · Vue (§12); **M10 · Angular** planned (§12) · Last updated: 2026-12-09 · Repo: [alexeikaratai/zimaleto](https://github.com/alexeikaratai/zimaleto) · npm: `@zimaleto/*`
+Status: **0.3.1 released**, with M9 · Vue since 0.3.0 (§12); **M10 · Angular** planned (§12) · Last updated: 2026-12-10 · Repo: [alexeikaratai/zimaleto](https://github.com/alexeikaratai/zimaleto) · npm: `@zimaleto/*`
 
 Working rules and code style: [CLAUDE.md](CLAUDE.md).
 
@@ -342,7 +342,7 @@ return <canvas ref={canvasRef} style={{ width: "100%", height: 300 }} />;
   - `fullscreen` gives an overlay: `position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999`, the same styles as the core overlay. `style` overrides any of these. Unlike the core overlay, it renders in place, so an ancestor with a `transform` or `filter` makes it cover that ancestor instead of the viewport; it belongs near the app root.
 - **Server Components.** The entry is `"use client"`, so `text()` and `image()` have to be called in a client component, while the built-in shapes pass as props. The README and the Next.js example show this.
 - **Testing apps.** jsdom has no `matchMedia`, `ResizeObserver`, `IntersectionObserver` or 2D context, so apps that render `<Snowfall>` in jsdom tests mock the package. The README says so.
-- **`@zimaleto/zima` is a regular dependency** (`workspace:^`), not bundled in, so it's never duplicated. Core's shapes and types are re-exported, so users need only one package.
+- **`@zimaleto/zima` is a regular dependency** (`workspace:*`), not bundled in, at the exact version the wrapper is released with (since 0.3.2, §10). The packages are versioned together, so pinning a wrapper pins the core it was tested with. Core's shapes and types are re-exported, so users need only one package; an app that also installs the core directly gets a single copy as long as both have the same version.
 
 The Vue wrapper (M9) follows the same rules; how it differs is in §12.
 
@@ -363,7 +363,7 @@ The Vue wrapper (M9) follows the same rules; how it differs is in §12.
 - **Publishing.** Four jobs at the end of the CI workflow on `main` release the packages, after the tests and beside the demo's deploy. They're split so that no job holds both a token that writes to GitHub and the OIDC token that stages on npm, and only the stage job builds anything:
   1. **Release plan** runs `scripts/release-plan.sh`. With changesets pending, the mode is `version`. Without changesets, a version that has no git tag yet means `stage`. Otherwise the mode is `none`, as it is for the unreleased `0.0.0`. The tag marks a staged version, because npm doesn't list it until it's approved, so the registry can't tell.
   2. **Version PR** (`version`) opens or updates the "Version Packages" PR with `changesets/action/version`, using the release app's token. `@changesets/changelog-github` writes the changelog with PR links. Changesets doesn't format it (`format: false`): its Biome call, `pnpm exec @biomejs/biome`, names the package instead of the binary and fails under pnpm, and Biome doesn't format Markdown here anyway.
-  3. **Stage on npm** (`stage`) builds the packages and runs `pnpm stage publish --recursive`. pnpm packs each package, which swaps in `publishConfig.exports` and rewrites `workspace:^` (plain `npm publish` would do neither). It authenticates through npm trusted publishing (GitHub OIDC, `id-token: write`), which adds provenance and needs no `NPM_TOKEN`. Staged publishing can't be batched, so the packages go one by one.
+  3. **Stage on npm** (`stage`) builds the packages and runs `pnpm stage publish --recursive`. pnpm packs each package, which swaps in `publishConfig.exports` and rewrites `workspace:*` into the exact version (plain `npm publish` would do neither). It authenticates through npm trusted publishing (GitHub OIDC, `id-token: write`), which adds provenance and needs no `NPM_TOKEN`. Staged publishing can't be batched, so the packages go one by one.
   4. **Tag release** runs `changeset tag` through `changesets/action/publish`, which pushes the tags and creates the GitHub releases with the release app's token.
 - **Staged releases.** The trusted publisher of each package allows `npm stage publish` only. A staged version goes live when a maintainer approves it with 2FA on npmjs.com (Staged Packages) or with `npm stage approve`, so a compromised CI or GitHub account can't release on its own. The tag and the GitHub release appear at staging time, before the approval.
 - **Release setup.**
@@ -677,6 +677,7 @@ Decided on 2026-11-07 unless a row gives another date.
 | Angular wrapper (2026-12-02) | ng-packagr with TypeScript 6 from a named catalog, because the Angular compiler accepts only TypeScript 6.0; the rest of the repo stays on 7. The snow runs outside Angular's zone. M10 starts with a spike (§12). |
 | Wrapper code (2026-12-02) | Each wrapper keeps its own copy of `isEqual()` and the option diff, about 30 lines, instead of a shared private package that every wrapper's build would have to bundle and test. |
 | Browser target (2026-12-09) | ES2020 instead of ES2022 for the core and the wrappers, because sites that still get visitors on browsers from 2020 and 2021 crashed on `Array.prototype.at()` and `Object.hasOwn()`. The packages' `lib` is ES2020, and a `dist` test parses each build as ES2020. It costs 3 B in `import { createSnow }`. The React wrapper tells option names by their `true` value, because inherited names such as `toString` are functions: Biome's `noPrototypeBuiltins` rewrites `hasOwnProperty.call()` into `Object.hasOwn()`, and the value check is 8 B smaller anyway. Ships in 0.3.1. |
+| Exact core version (2026-12-10) | The wrappers depend on the core with `workspace:*`, which pnpm publishes as the exact version, instead of `workspace:^`. A user who pins a wrapper asked for it: with a caret, a fresh install could still bring a later core that nobody had reviewed with that wrapper. The packages are released together anyway, so the only cost is a second copy of the core for an app that installs the core directly at another version. Ships in 0.3.2. |
 
 ---
 
