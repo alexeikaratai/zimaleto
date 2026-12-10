@@ -1,6 +1,6 @@
 {
     "name": "@zimaleto/zima-react",
-    "version": "0.3.1",
+    "version": "0.3.2",
     "description": "React wrapper for zima, a tiny canvas snowfall",
     "keywords": [
         "snow",
