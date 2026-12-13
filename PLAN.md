@@ -1,8 +1,8 @@
 # zimaleto — Project Plan
 
-> Tiny, zero-dependency canvas snowfall. Framework-agnostic TypeScript core + thin framework wrappers (React and Vue; Angular next).
+> Tiny, zero-dependency canvas snowfall. Framework-agnostic TypeScript core + thin framework wrappers (React, Vue and Angular).
 
-Status: **0.3.2 released**, with M9 · Vue since 0.3.0 (§12); **M10 · Angular** in progress after its spike (§12) · Last updated: 2026-12-13 · Repo: [alexeikaratai/zimaleto](https://github.com/alexeikaratai/zimaleto) · npm: `@zimaleto/*`
+Status: **0.3.2 released**, with M9 · Vue since 0.3.0 (§12); **M10 · Angular** in review (§12) · Last updated: 2026-12-13 · Repo: [alexeikaratai/zimaleto](https://github.com/alexeikaratai/zimaleto) · npm: `@zimaleto/*`
 
 Working rules and code style: [CLAUDE.md](CLAUDE.md).
 
@@ -11,7 +11,7 @@ Working rules and code style: [CLAUDE.md](CLAUDE.md).
 ## 1. Goals
 
 - **Tiny core.** `@zimaleto/zima`: zero dependencies, SSR-safe, tree-shakeable, **≤ 2.55 KB min+brotli**.
-- **Thin wrappers.** Each framework gets its own small package on top of the core. `@zimaleto/zima-react` adds **≤ 650 B** and `@zimaleto/zima-vue` (M9) **≤ 700 B**; `@zimaleto/zima-angular` follows in M10.
+- **Thin wrappers.** Each framework gets its own small package on top of the core. `@zimaleto/zima-react` adds **≤ 650 B**, `@zimaleto/zima-vue` (M9) **≤ 700 B**, and `@zimaleto/zima-angular` (M10) about 1.1 KB once an app's production build has compiled it (≤ 1.7 KB as published, §7).
 - **Works without a framework.** `createSnow()` with no element puts snow over the whole page, and the same call works from a `<script>` tag through the CDN build.
 - **Configurable flakes.** Count/density, size, fall speed, wind and gusts, sway, rotation, opacity, one color or a list, shape variants (built-in and custom), parallax.
 - **Well-behaved.** Respects `prefers-reduced-motion`, pauses when the tab or canvas is hidden, handles HiDPI, uses `pointer-events: none`, never shifts the page layout.
@@ -31,10 +31,11 @@ Versions are the latest on the public npm registry as of 2026-11-28 and are neve
 | Runtime (dev) | Node via nvm | **26.13.x LTS** | `.nvmrc` = `26` |
 | Package manager | pnpm workspaces | 12.23.x | `packageManager` field pins it; `catalog:` keeps shared versions in one place |
 | Monorepo orchestration | Turborepo | 2.11.x | task graph + local cache |
-| Language | TypeScript | 7.0.x | native compiler; used for type-checking only. 7.0 ships no JS API; nothing in this stack needs one, but Angular's compiler does (§12) |
+| Language | TypeScript | 7.0.x | native compiler; used for type-checking only. 7.0 ships no JS API; nothing in this stack needs one, but Angular's compiler does, so the Angular wrapper and its example use 6.0 (§12) |
 | Library build | tsdown (Rolldown) | 0.23.x | successor of tsup; supports TS 7; declarations generated via `isolatedDeclarations` (oxc) |
 | UI | React / React DOM | 19.3.x | wrapper peer: `^19` |
 | UI | Vue | 3.5.x | wrapper peer: `^3.5` |
+| UI | Angular | 22.3.x | wrapper peer: `^21.0.0 \|\| ^22.0.0`; built by `@angular/build:library`, tested through Analog's Vite plugin 3.1.x, on TypeScript 6.0 (§12) |
 | Types | @types/react / @types/react-dom / @types/node | 19.3.x / 19.3.x / 26.6.x | React ships without types; Node types are for the `dist` tests, which read the built files |
 | Build checks | acorn | 8.19.x | the `dist` tests parse each build as ES2020 (§4) |
 | Playground | Vite + @vitejs/plugin-react | 8.4.x / 6.3.x | also deployed as the demo on GitHub Pages |
@@ -136,23 +137,35 @@ zimaleto/
 │  │  ├─ README.md, LICENSE
 │  │  ├─ vitest.config.ts      # projects: unit (happy-dom), dist (Node)
 │  │  └─ tsdown.config.ts
-│  └─ zima-vue/               # @zimaleto/zima-vue
+│  ├─ zima-vue/               # @zimaleto/zima-vue
+│  │  ├─ src/
+│  │  │  ├─ index.ts           # the public API and the core's re-exports
+│  │  │  ├─ components/        # <Snowfall>, its runtime prop declarations and layout constants
+│  │  │  ├─ composables/       # useSnowfall()
+│  │  │  ├─ options/           # SnowfallOptions, isEqual(), changedOptions(), snapshot()
+│  │  │  └─ __tests__/         # re-exports, type tests, the ES2020 build check, support/snowMock.ts
+│  │  ├─ README.md, LICENSE
+│  │  ├─ vitest.config.ts      # projects: unit (happy-dom), with the SSR and type tests, and dist (Node)
+│  │  └─ tsdown.config.ts
+│  └─ zima-angular/           # @zimaleto/zima-angular
 │     ├─ src/
 │     │  ├─ index.ts           # the public API and the core's re-exports
-│     │  ├─ components/        # <Snowfall>, its runtime prop declarations and layout constants
-│     │  ├─ composables/       # useSnowfall()
+│     │  ├─ components/        # <zima-snowfall>, its input types and layout constants
+│     │  ├─ directives/        # [zimaSnowfall]
+│     │  ├─ lifecycle/         # connectSnowfall(), which both share
 │     │  ├─ options/           # SnowfallOptions, isEqual(), changedOptions(), snapshot()
-│     │  └─ __tests__/         # re-exports, type tests, the ES2020 build check, support/snowMock.ts
+│     │  └─ __tests__/         # re-exports, the build check, support/: the core mock, TestBed, server rendering
 │     ├─ README.md, LICENSE
-│     ├─ vitest.config.ts      # projects: unit (happy-dom), with the SSR and type tests, and dist (Node)
-│     └─ tsdown.config.ts
+│     ├─ angular.json          # one library project, built by @angular/build:library into dist/
+│     ├─ tsconfig.json         # ngc's typecheck, templates included; tsconfig.lib.json builds, tsconfig.spec.json tests
+│     └─ vitest.config.ts      # Analog's plugin; projects: unit (happy-dom), ssr and dist (Node)
 ├─ apps/
 │  └─ playground/              # Vite + React app with live option controls; the demo
 │     ├─ src/
 │     │  ├─ controls/          # the side panel: one file per section, and a folder for each section with several
 │     │  │                     # components: performance/ with its hooks, and shapes/ with the gallery
 │     │  ├─ fields/            # form fields: slider, two-thumb range and its drag, select, switch, color presets
-│     │  ├─ code/              # the code for the snow on show, in React, Vue or plain JavaScript, and copying it
+│     │  ├─ code/              # the code for the snow on show, in React, Vue, Angular or plain JavaScript, and copying it
 │     │  ├─ share/             # the share link: the hash it writes, and the zod schemas that check what it reads
 │     │  ├─ stage/             # the snow for each target: page, element, own canvas
 │     │  ├─ options/           # the playground's options, shapes, color presets and the presets
@@ -162,10 +175,11 @@ zimaleto/
 └─ examples/
    ├─ vanilla/                 # Vite without a framework: createSnow() on a hero element
    ├─ nextjs/                  # Next.js App Router: <Snowfall> from a client component
-   └─ vue/                     # Vite with Vue: <Snowfall> in a single-file component, with a drift
+   ├─ vue/                     # Vite with Vue: <Snowfall> in a single-file component, with a drift
+   └─ angular/                 # the Angular CLI: <zima-snowfall> with a drift, reading the package's build
 ```
 
-Later: `packages/zima-angular` and `examples/angular` (M10), and `apps/docs`.
+Later: `apps/docs`.
 
 ---
 
@@ -174,7 +188,7 @@ Later: `packages/zima-angular` and `examples/angular` (M10), and `apps/docs`.
 - **Node version lives in the root only.** The root `package.json` sets `engines.node: ">=26"` for contributors. Published packages run in browsers, so they don't declare a Node engine.
 - **Develop against source, publish `dist`.** In the repo, each package's `exports` points to `./src/index.ts`, so the playground and tests use live source with HMR and nothing needs a watch build. `publishConfig.exports` (which pnpm swaps in at pack time) points to `dist/`. tsdown generates this pair with `exports: { devExports: true }`.
 - **Public registry only.** The repo's `.npmrc` pins `registry=https://registry.npmjs.org/`, whatever the machine's global npm config says.
-- **`pnpm-workspace.yaml` catalog** pins every dependency that more than one package uses: React and its types, Vue, TypeScript, Vite, Vitest with its `@vitest/*` packages, Playwright, happy-dom, Testing Library, tsdown, publint, attw, size-limit and `@types/node`. Packages refer to them as `"catalog:"`. Internal dependencies use `"workspace:^"`. A named catalog can hold a second version for some packages, such as TypeScript 6 for the Angular wrapper (§12).
+- **`pnpm-workspace.yaml` catalog** pins every dependency that more than one package uses: React and its types, Vue, TypeScript, Vite, Vitest with its `@vitest/*` packages, Playwright, happy-dom, Testing Library, tsdown, publint, attw, size-limit and `@types/node`. Packages refer to them as `"catalog:"`. Internal dependencies use `"workspace:^"`. The Angular packages are in it too. The named catalog `angular` holds TypeScript 6 for the Angular wrapper and its example (`"catalog:angular"`), because the Angular compiler doesn't accept 7 (§12). `packageExtensions` gives Analog's Vite plugin `typescript` as a peer, so it gets that TypeScript 6 instead of the repo's 7, which has no JS API. `allowBuilds` lists the four packages with install scripts that the Angular tools bring, all set to `false` (§12).
 - **`turbo.json`** lists `tsconfig.base.json` in `globalDependencies`: every package config extends it, and Turborepo otherwise hashes only files inside a package. Tasks:
   - `build`: `dependsOn: ["^build"]`, `outputs: ["dist/**", ".next/**", "!.next/cache/**"]`
   - `typecheck`: `dependsOn: ["transit"]`, no outputs. The packages read each other's source through `exports`, so a change in the core has to invalidate the wrapper's and the playground's typecheck. An empty `transit` task with `dependsOn: ["^transit"]` adds the dependencies' files to the hash without making their typecheck run first.
@@ -189,7 +203,7 @@ Later: `packages/zima-angular` and `examples/angular` (M10), and `apps/docs`.
 - **`tsconfig.base.json`:** `target: ES2022`, `module: ESNext`, `moduleResolution: bundler`, `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` (so the public types say where `undefined` is allowed), `isolatedDeclarations`, `verbatimModuleSyntax`, `jsx: react-jsx`, `noEmit` (tsdown does the emitting), `lib: [ES2022, DOM, DOM.Iterable]`. The packages narrow `lib` to ES2020, so TypeScript rejects built-ins their browser target lacks, such as `Array.prototype.at()` and `Object.hasOwn()`; the playground and the examples keep ES2022.
 - **Editor.** `.vscode/extensions.json` is committed and recommends the Biome extension. `.vscode/settings.json` holds personal settings, so it's gitignored; M0 adds Biome as the default formatter and `importModuleSpecifierEnding: "minimal"` to the local copy.
 - **`.gitignore`** also covers other personal tool settings, such as `.claude/settings.local.json`. **`.gitattributes`** checks text files out with LF endings, which Biome expects, on Windows too.
-- **Browser target:** ES2020, in the build output and in the built-ins the packages call, which covers browsers from roughly 2020 on: Chrome 80, Firefox 74 and Safari 14, the first Safari with `matchMedia().addEventListener()`. No polyfills. Each package's `dist` test parses its build as ES2020 with acorn, because the minifier writes newer syntax, such as `||=`, whenever the target allows it. Lowered from ES2022 in 0.3.1 (§10).
+- **Browser target:** ES2020, in the build output and in the built-ins the packages call, which covers browsers from roughly 2020 on: Chrome 80, Firefox 74 and Safari 14, the first Safari with `matchMedia().addEventListener()`. No polyfills. Each package's `dist` test parses its build as ES2020 with acorn, because the minifier writes newer syntax, such as `||=`, whenever the target allows it. Lowered from ES2022 in 0.3.1 (§10). The Angular wrapper is the exception: the Angular Package Format ships ES2022, and Angular itself needs browsers with it.
 
 ### Root scripts
 
@@ -359,6 +373,7 @@ The Vue wrapper (M9) follows the same rules; how it differs is in §12.
   - `@zimaleto/zima`, `<script>` build with every export: ≤ 4.3 KB brotli (raised from 3 KB in M7 and 3.5 KB in M8, see §10). It measures 4,259 B as of 2026-12-09 (4,266 B after M8).
   - `@zimaleto/zima-react`, `import { Snowfall }` excluding core and React: ≤ 650 B brotli (raised from 500 B in M3, see §10). It measures 622 B as of 2026-12-09: 604 B after M8, 630 B once the module layout moved the prop splitting into `splitProps()`, and 8 B less since `splitProps()` tells option names by their `true` value instead of calling `Object.hasOwn()`, which the ES2020 target lacks (§4).
   - `@zimaleto/zima-vue`, `import { Snowfall }` excluding core and Vue: ≤ 700 B brotli (raised from 650 B in M9, see §10). It measures 647 B (M9).
+  - `@zimaleto/zima-angular`, `import { Snowfall }` from the FESM excluding core and `@angular/core`: ≤ 1.7 KB brotli, set in M10 by the owner. It measures 1,631 B with Angular's development metadata, which an app's production build drops: there the component is 1,095 B and the directive 675 B (§12).
 - **Versioning.** Changesets in **fixed** mode for the `@zimaleto/zima*` packages while on 0.x (the private playground stays out). One version for all packages is simpler for users.
 - **Publishing.** Four jobs at the end of the CI workflow on `main` release the packages, after the tests and beside the demo's deploy. They're split so that no job holds both a token that writes to GitHub and the OIDC token that stages on npm, and only the stage job builds anything:
   1. **Release plan** runs `scripts/release-plan.sh`. With changesets pending, the mode is `version`. Without changesets, a version that has no git tag yet means `stage`. Otherwise the mode is `none`, as it is for the unreleased `0.0.0`. The tag marks a staged version, because npm doesn't list it until it's approved, so the registry can't tell.
@@ -527,6 +542,16 @@ The core is mocked with the same stateful mock as in React, except in the SSR te
 - **SSR:** `renderToString()` with the real core gives the canvas, also with shapes and a drift made on the server.
 - **`isEqual()`, `changedOptions()` and `snapshot()`:** the React wrapper's cases, and an option set to `undefined` counts as left out. A snapshot copies arrays and plain objects, `drift()` values included, and keeps functions and other objects as they are.
 
+### `@zimaleto/zima-angular`: happy-dom + TestBed
+
+Analog's Vite plugin compiles the components ahead of time, so signal inputs work, and `ngc` type-checks the test templates. TestBed runs zoneless and resets after each test. The core is mocked with the same stateful mock, except in the SSR tests. The tests wait with `whenStable()`, because the snowfall starts after the first render.
+
+- **`connectSnowfall()`:** nothing before the first render; then one snowfall on the host with the latest options and without `paused`, paused from the start when set; a copy for the core; only changed options to `update()`, `undefined` for a removed one, nothing for new but equal arrays, and an array edited in place once it's passed again; `paused` pauses and resumes; the host's destruction destroys it, also before the first render; and every call into the core runs outside Angular's zone.
+- **`<zima-snowfall>`:** the layer's layout, `aria-hidden`, the snow inside it, `fullscreen` as a bare attribute and bound, `class` and a static `style` winning over the layout, every input reaching the core, unset ones left `undefined`, flags from bare attributes and from the string `"false"`, `paused`, and a changed input going to `update()`.
+- **`zimaSnowfall`:** the element it's on, its options, a bare attribute meaning the defaults, `paused` in the options, and changed options going to `update()`.
+- **SSR:** `renderApplication()` with the real core gives the empty layer and leaves the directive's canvas as it is, also with shapes and a drift made on the server.
+- **`isEqual()`, `changedOptions()` and `snapshot()`:** the Vue wrapper's cases.
+
 ### Playground: unit tests (happy-dom)
 
 The whole playground is tested, components included. The numbers of the performance baseline (§11) decide engine changes, so the measuring code in `src/performance/` is tested in detail, and so is the logic in `src/options/` that turns the panel's state into snow options:
@@ -538,14 +563,15 @@ The whole playground is tested, components included. The numbers of the performa
 - **Baseline:** the capacity at pixel ratios 1 and 2, then 150, 1,000 and 5,000 flakes at ratio 2.
 - **Options:** shapes with a weight of 0 are left out, the generated crystals share their weight, the gallery labels every shape once, the playground's own fields stay out of the snow options, and the drift fields become a `drift()` ground only while it's on.
 - **Components** (Testing Library): every field reports its value, every section turns its controls into the right option changes, and the sections fold under their titles. The two-thumb range is dragged on a stubbed slider box: a press moves the nearer thumb, the drag keeps that thumb, and when both thumbs meet its direction picks one. `<Snowfall>` and `useSnowfall()` are replaced by fakes that record what they get, since the wrapper has tests of its own and happy-dom has no canvas; the shape gallery draws on a stubbed 2D context.
-- **Code and link:** the code lists only the options that differ from the defaults, in a fixed order, with the imports they use, for each target in React, Vue and plain JavaScript. A link carries only the changed options and gives back the state it was made from; a value outside the panel's bounds, one that isn't JSON or a target it doesn't know keeps its default, and the good values of a partly broken link still count. Copying reports success, a refusal, and clears its status.
+- **Code and link:** the code lists only the options that differ from the defaults, in a fixed order, with the imports they use, for each target in React, Vue, Angular and plain JavaScript. A link carries only the changed options and gives back the state it was made from; a value outside the panel's bounds, one that isn't JSON or a target it doesn't know keeps its default, and the good values of a partly broken link still count. Copying reports success, a refusal, and clears its status.
 - **Hooks** (fake timers): the frame meter refreshes its statistics twice a second while active and clears them when it stops; the baseline run reports its progress, ends with the baseline, puts the pixel-ratio limit back, and stops when asked, when the tab is hidden, when the snow is paused, and on unmount.
 
 ### Build checks (`*.dist.test.ts`)
 
 - **Core:** running `dist/zimaleto.iife.js` in a bare `node:vm` context doesn't touch the DOM, and it puts `createSnow`, every shape and `drift` on `Zimaleto`.
 - **React (M3):** the built entry file starts with `"use client"`.
-- **Every package (0.3.1):** each built file parses as ES2020 with acorn: the ESM entry as a module, the core's `<script>` build as a script.
+- **Every package (0.3.1):** each built file parses as ES2020 with acorn: the ESM entry as a module, the core's `<script>` build as a script. The Angular wrapper ships ES2022 and has no such check.
+- **Angular (M10):** the FESM declares the component and the directive with partial declarations for the app's linker, and holds no fully compiled definitions, which would tie the build to one Angular version.
 
 ### Type tests
 
@@ -615,7 +641,7 @@ The test rules are in CLAUDE.md: a failing test before every fix, no wall-clock 
 - **M8 · Snow drifts.** The `ground` option and `drift({ depth, melt })`: flakes that reach the bottom settle into a drift of snow that builds up in gentle mounds (§11). A Drift section in the playground, and the vanilla example lets snow pile up on its hero. `import { createSnow }` grows by 37 B to 2,510 B, and the script build measures 4,266 B under 4.3 KB. M7 and M8 were released together in 0.2.0 on 2026-11-22.
 - **Playground rework (after M8, no release).** The panel's sections fold, each range is one slider with two thumbs, and on/off fields are switches. Below the snow, the playground shows the code for the current setup and copies it or a share link, whose values pass zod schemas (§10). Merged on 2026-11-30.
 - **M9 · Vue.** `@zimaleto/zima-vue`: `<Snowfall>` and `useSnowfall()` in plain TypeScript, so the package stays on TypeScript 7; a Vue example, and a Vue tab in the playground's code view (§12).
-- **M10 · Angular.** `@zimaleto/zima-angular`: `<zima-snowfall>` and a directive for your own canvas, built with ng-packagr on TypeScript 6. It starts with a spike (§12).
+- **M10 · Angular.** `@zimaleto/zima-angular`: `<zima-snowfall>` and a directive for your own canvas, built with the Angular CLI's library builder on TypeScript 6 after a spike; an Angular example, and an Angular tab in the playground's code view (§12).
 - **Later.**
   - A docs site, and the backlog (§1).
 
@@ -674,10 +700,13 @@ Decided on 2026-11-07 unless a row gives another date.
 | Playground panel (2026-11-28) | The panel keeps native form elements, styled to one look: they're accessible and work with the keyboard as they are, and the tests drive them directly. Sections fold as `<details>`, and Performance and Rendering start folded. A range is one slider with two thumbs: two range inputs underneath for the keyboard and screen readers, and a drag on the slider that moves the nearer thumb; when both thumbs meet, the drag's direction picks one. On/off fields are switches. React Hook Form, zod and shadcn/ui were considered and left out for now: the panel has no submit and no errors, no control but the seed can hold an invalid value, and shadcn would bring Tailwind and Radix and replace every field for a mostly visual gain. zod comes with a share link, whose input comes from outside; shadcn can come with a docs site. |
 | Code and share link (2026-11-28) | Below the snow, the playground shows the code for it, in React or plain JavaScript, with only the options that differ from the defaults, and copies it or a link to the setup. The link keeps the changed options in its hash, readable as `#mode=page&count=300`. Its values come from outside, so each one passes a zod schema built from the panel's slider bounds (`OPTION_BOUNDS`, which the sliders use too) before the playground takes it; a value that fails keeps its default. Without the bounds a link could ask for millions of flakes or a pixel ratio that runs out of memory. The playground's picture is a data URL, so the code names a file instead. The schemas use `zod/mini`: the code view, the link and the schemas add 9.5 KB gzip to the demo (80.4 → 89.9 KB), where full zod would add about 30 KB. |
 | Vue wrapper (2026-12-02) | Plain TypeScript with `defineComponent()` and `h()` instead of single-file components, so the package stays on TypeScript 7 and tsdown: vue-tsc crashes on TypeScript 7.0. Vue 3.5 or later. Booleans are declared with `default: undefined`, so an absent one keeps the core's default instead of turning `false`. Tests use Vue Test Utils, because @testing-library/vue hasn't had a release since 2024. Its budget is 700 B: it measures 647 B, and React's 650 B would leave 3 B for the next change. The composable copies the options, so an array edited in place still counts as a change. |
-| Angular wrapper (2026-12-02) | ng-packagr with TypeScript 6 from a named catalog, because the Angular compiler accepts only TypeScript 6.0; the rest of the repo stays on 7. The snow runs outside Angular's zone. M10 starts with a spike (§12). |
+| Angular wrapper (2026-12-02) | TypeScript 6 from a named catalog, because the Angular compiler accepts only TypeScript 6.0; the rest of the repo stays on 7. The snow runs outside Angular's zone. M10 starts with a spike (§12). |
 | Wrapper code (2026-12-02) | Each wrapper keeps its own copy of `isEqual()` and the option diff, about 30 lines, instead of a shared private package that every wrapper's build would have to bundle and test. |
 | Browser target (2026-12-09) | ES2020 instead of ES2022 for the core and the wrappers, because sites that still get visitors on browsers from 2020 and 2021 crashed on `Array.prototype.at()` and `Object.hasOwn()`. The packages' `lib` is ES2020, and a `dist` test parses each build as ES2020. It costs 3 B in `import { createSnow }`. The React wrapper tells option names by their `true` value, because inherited names such as `toString` are functions: Biome's `noPrototypeBuiltins` rewrites `hasOwnProperty.call()` into `Object.hasOwn()`, and the value check is 8 B smaller anyway. Ships in 0.3.1. |
 | Exact core version (2026-12-10) | The wrappers depend on the core with `workspace:*`, which pnpm publishes as the exact version, instead of `workspace:^`. A user who pins a wrapper asked for it: with a caret, a fresh install could still bring a later core that nobody had reviewed with that wrapper. The packages are released together anyway, so the only cost is a second copy of the core for an app that installs the core directly at another version. Ships in 0.3.2. |
+| Angular build (2026-12-13) | `@angular/build:library` instead of ng-packagr, which npm marks as deprecated in its favor. The library builder takes the entry points from `exports`, so the package keeps `exports` pointing to its source like the other packages, and it runs through the Angular CLI with an `angular.json` in the package. |
+| Angular install scripts (2026-12-13) | The owner approved `allowBuilds` with `esbuild`, `@parcel/watcher`, `lmdb` and `msgpackr-extract` set to `false`: the build, the tests and the example work without their scripts. |
+| Angular budget (2026-12-13) | size-limit measures the FESM, which keeps Angular's development metadata, so the budget is 1.7 KB for 1,631 B. An app's production build makes it about 1.1 KB, which the READMEs give. |
 
 ---
 
@@ -850,7 +879,7 @@ createSnow({ ground: drift({ depth: 40 }) });
 
 Two milestones bring the wrappers that §1 promises: Vue, then Angular. Each is a package of its own that behaves like the React wrapper (§6): the same options plus `fullscreen` and `paused`, options compared by value with only the changed ones sent to `update()`, a canvas that fills its parent or covers the viewport, and the core's shapes and types re-exported. The rules don't change: one branch and PR per milestone, 100% coverage, a green `pnpm verify`, and a changeset.
 
-**TypeScript 7.** Version 7.0 ships no JS API (§2). On 2026-12-02, vue-tsc 3.3 crashes on it, `@angular/compiler-cli` and ng-packagr 22.3 accept only TypeScript 6.0, and 7.1 with a new API is in beta. So the Vue wrapper avoids Vue's compiler and stays on TypeScript 7, and the Angular wrapper takes TypeScript 6 from a named catalog until Angular supports 7.
+**TypeScript 7.** Version 7.0 ships no JS API (§2). On 2026-12-02, vue-tsc 3.3 crashes on it, `@angular/compiler-cli` and `@angular/build` 22.3 accept only TypeScript 6.0, and 7.1 with a new API is in beta. So the Vue wrapper avoids Vue's compiler and stays on TypeScript 7, and the Angular wrapper takes TypeScript 6 from a named catalog until Angular supports 7.
 
 ### M9 · Vue
 
@@ -892,7 +921,7 @@ useSnowfall(canvas, () => ({ density: 0.5, paused: isPaused.value }));
 - **Example.** `examples/vue`: Vite with `@vitejs/plugin-vue` and one single-file component, `App.vue`, with snow and a drift in the hero and a Stop button. CI builds it. It has no `typecheck` script, because a single-file component's template needs vue-tsc.
 - **Playground.** The code view gets a Vue tab: `<Snowfall>` in a `<script setup>` component, or `useSnowfall()` on a canvas, with kebab-case props and strings in single quotes inside bound values.
 - **Lint.** Biome reads only the script of a `.vue` file, so an override turns off its unused-name rules there (§4).
-- **Release.** A `minor` changeset, so every package moves to 0.3.0 (fixed mode). npm trusted publishing works only for a package that exists, so before the Version Packages PR is merged, the owner stages `@zimaleto/zima-vue` once from a local checkout, rejects that build, and adds the trusted publisher, as for the first release (§7).
+- **Release.** A `minor` changeset, so every package moves to 0.3.0 (fixed mode). npm trusted publishing works only for a package that exists, so before the Version Packages PR is merged, the owner stages `@zimaleto/zima-vue` once from a local checkout and adds the trusted publisher, as for the first release (§7). The placeholder build is rejected only after the first real version is approved: on 2026-12-07 rejecting it first deleted the package and its trusted publisher, and both had to be set up again.
 - **Not in M9.** A Nuxt module, which the component doesn't need, and a Nuxt example: the SSR test covers server rendering.
 
 ### M10 · Angular
@@ -906,7 +935,7 @@ useSnowfall(canvas, () => ({ density: 0.5, paused: isPaused.value }));
 
 - **Angular 21 or later** (`peerDependencies["@angular/core"]: "^21.0.0 || ^22.0.0"`), the majors Angular supports on 2026-12-03. The package needs only `@angular/core`.
 - **Standalone and signal-based.**
-  - `Snowfall` (`<zima-snowfall>`) has a signal input for every core option, plus `fullscreen` and `paused`.
+  - `Snowfall` (`<zima-snowfall>`) has a signal input for every core option, plus `fullscreen` and `paused`. A `satisfies` check fails the build when the core gains an option without an input.
   - The boolean inputs use `booleanAttribute`, so a bare attribute is `true`. An absent one stays `undefined` and keeps the core's default, because Angular applies the transform only to bound values.
   - `SnowfallDirective` (`[zimaSnowfall]`) takes the options as one input, `paused` included, and is the counterpart of `useSnowfall()`. A bare `zimaSnowfall` means the default options. It works on any element: the core draws on a `<canvas>` and adds a canvas inside anything else (§5).
   - Both work in zoneless apps and in apps with zone.js.
@@ -915,46 +944,47 @@ useSnowfall(canvas, () => ({ density: 0.5, paused: isPaused.value }));
   - The core adds the canvas inside the host, as it does for any element that isn't a canvas.
   - `class` and `style` on `<zima-snowfall>` style that layer. A static `style` wins over the layout bindings, because Angular ranks template styles above host bindings.
 - **Lifecycle.** The component and the directive share `connectSnowfall(element, options)`, which runs in their constructors:
-  - An `effect()` compares the options by value and sends the changed ones to `update()` and `paused` to `start()` or `stop()`.
+  - An `effect()` copies the options with `snapshot()`, as the Vue wrapper does, compares them by value, and sends the changed ones to `update()` and `paused` to `start()` or `stop()`. The copy keeps the caller's arrays out of the core, and an array edited in place counts once it's passed again.
   - `afterNextRender()` creates the snowfall from the latest options once the view is in the DOM. It never runs on the server, so server rendering gives the empty host.
   - `DestroyRef` destroys the snowfall.
-  - Every call into the core runs in `NgZone.runOutsideAngular()`, so apps with zone.js don't run change detection on every frame.
-  - Angular inputs compare by reference, so an array edited in place isn't seen. The README says to pass a new one, as with signals.
+  - Every call into the core runs in `NgZone.runOutsideAngular()`, so apps with zone.js don't run change detection on every frame. Angular already runs render hooks outside its zone; the effect needs the call.
+  - Angular inputs compare by reference, so an array edited in place isn't seen until it's passed again. The README says to pass a new one, as with signals.
 - **Build.**
-  - ng-packagr builds the Angular Package Format into `dist`: a FESM2022 bundle with partial declarations, its types, and a `package.json` with `exports`.
-  - TypeScript 6 comes from a named catalog.
-  - `publishConfig.directory: "dist"` does two things: `pnpm pack` and `pnpm stage publish` take that folder and rewrite `workspace:^`, and pnpm links the package to it in the workspace (`linkDirectory` defaults to `true`).
-  - The package's own `package.json` has no `exports`, because ng-packagr warns about them.
-  - ng-packagr adds `tslib` to the dependencies; Angular depends on it already.
-  - publint and attw check `dist`.
+  - The Angular CLI's library builder (`@angular/build:library`, run by `ng build` with an `angular.json` in the package) builds the Angular Package Format into `dist`: a FESM2022 bundle with partial declarations, its types, and a `package.json` with `exports`. It replaced ng-packagr, which npm marks as deprecated in its favor (§10).
+  - It takes the entry points from `exports`, which point to `./src/index.ts` as in the other packages.
+  - `publishConfig.directory: "dist"` does two things: `pnpm pack` and `pnpm stage publish` take that folder and write the core's exact version in place of `workspace:*`, and pnpm links the package to it in the workspace (`linkDirectory` defaults to `true`). The built `package.json` keeps `publishConfig`, which does nothing for users.
+  - publint and attw check `dist`. publint lists the files instead of packing them, because `pnpm pack` inside `dist` would follow `publishConfig.directory` once more.
+  - The builder adds `tslib` to the dependencies only when the code imports it, and this code doesn't.
+  - TypeScript 6 comes from the named catalog `angular`.
 - **Tests.**
-  - Vitest compiles the components with Analog's Vite plugin (`@analogjs/vite-plugin-angular`), which takes the compiler from `@angular/build`.
+  - Vitest compiles the components with Analog's Vite plugin (`@analogjs/vite-plugin-angular`), which takes the compiler from `@angular/build`. Version 3.1 requires `typescript` without declaring it, so `packageExtensions` makes it a peer (§4).
   - Plain JIT can't see signal inputs (NG0303), and the Angular CLI's runner can't join the root `projects` config.
-  - TestBed is set up by hand and runs zoneless, so `@analogjs/vitest-angular` isn't needed.
-  - Two projects:
+  - TestBed is set up by hand and runs zoneless, so `@analogjs/vitest-angular` isn't needed. The setup file also resets TestBed after each test, because Angular registers that through a global `afterEach()`.
+  - Three projects:
     - `unit` runs in happy-dom with the core mocked.
     - `ssr` renders with `@angular/platform-server` and the real core. It loads `@angular/compiler`, because Vitest doesn't link Angular's own partially compiled packages.
+    - `dist` checks the build (§8).
   - `typecheck` runs `ngc` with `noEmit`, so test templates are checked with `strictTemplates` too.
 - **Size.** Brotli, without the core and `@angular/*`:
-  - From the FESM, `import { Snowfall }` measures 1,652 B. The directive alone measures 1,650 B, because the FESM's dev-only metadata keeps both.
-  - After an app's linker in production mode, the component is 1,028 B and the directive 608 B.
-  - size-limit measures the FESM. The owner sets the budget.
+  - From the FESM, `import { Snowfall }` measures 1,631 B, under a budget of 1.7 KB (§7). The FESM keeps Angular's development metadata, so the directive alone measures about the same.
+  - After an app's linker in production mode, the component is 1,095 B and the directive 675 B, both 67 B more than in the spike, which didn't copy the options.
 - **Example.**
-  - `examples/angular` is an Angular CLI app (`@angular/build:application`) with snow and a drift in the hero and a Stop button.
-  - It reads the build through the `dist` link, so Turborepo builds the package first, and the app's linker processes it as it would for users.
-  - The CLI would also compile the source reached through `exports`, but the package can't have them (see Build).
+  - `examples/angular` is an Angular CLI app (`@angular/build:application`) with snow and a drift in the hero and a Stop button. CI builds it, and `ng build` checks its template. In Chromium it snows, and Stop and Start work.
+  - It reads the package's build through the `dist` link, so Turborepo builds the package first, and the app's linker processes it as it would for users.
+  - Its tsconfig maps `@zimaleto/zima` to the core's build as well. Through `exports`, the core's source would reach the bundle from outside the TypeScript program, and the Angular compiler warns about each of its files.
+  - Its dev server turns off Vite's prebundling (`prebundle: false`) for the same reason: the prebundler follows `exports` to the core's source, and can't resolve its imports without extensions.
 - **Install scripts.** The Angular tools bring four:
-  - `esbuild`, from ng-packagr, Vite and `@angular/build`;
+  - `esbuild`, from Vite and `@angular/build`;
   - `@parcel/watcher`, through sass;
   - `lmdb` and `msgpackr-extract`, for the optional persistent cache of `@angular/build`.
 
-  The library build, the tests, and the example's build and dev server all work without them, so `allowBuilds` lists all four as `false` (owner's decision, §7).
-- **Playground.** The code view gets an Angular tab.
-- **Release.** A `minor` changeset, with the placeholder and the trusted publisher for the new package first, as in M9.
+  The library build, the tests, and the example's build and dev server all work without them, so `allowBuilds` lists all four as `false` (owner's decision, §10).
+- **Playground.** The code view gets an Angular tab: `<zima-snowfall>` in a component, or `zimaSnowfall` on a canvas with the options in a field. Values that need an import, such as shapes and `drift()`, become fields of the component, because a template reads only the component.
+- **Release.** A `minor` changeset, so every package moves to 0.4.0 (fixed mode). Before the Version Packages PR is merged, the owner stages `@zimaleto/zima-angular` once as a 0.0.0 placeholder and adds the trusted publisher, as in M9. The placeholder is rejected only after 0.4.0 is approved.
 - **The spike (2026-12-03)** answered five questions with a prototype, which the bullets above describe:
   1. **Where the canvas goes.** The host is the layer, and the core adds the canvas. A TestBed test showed that `class` and a static `style` on `<zima-snowfall>` reach it.
   2. **How Vitest compiles the components.** With Analog's plugin. Plain JIT fails on signal inputs, and the CLI runner stays outside the root `projects` config.
-  3. **Which Angular majors the build supports.** 21 and 22. Built with 22.3.2, the FESM was linked by 21.2.27's linker, rendered on the server and run in happy-dom with 21.2.27. The highest `minVersion` in its declarations is 17.1.0.
+  3. **Which Angular majors the build supports.** 21 and 22. Built with 22.3.2, the FESM was linked by 21.2.27's linker, rendered on the server and run in happy-dom with 21.2.27. The highest `minVersion` in its declarations is 17.1.0, as it is in the library builder's build.
   4. **Whether the example reads the source or the build.** The build, through the `dist` link. In Chromium it snows, the drift builds, and Stop and Start work.
   5. **Which install scripts are needed.** None of the four.
 

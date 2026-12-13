@@ -4,6 +4,13 @@ packages:
     - examples/*
 
 catalog:
+    "@angular/build": ^22.3.1
+    "@angular/cli": ^22.3.1
+    "@angular/common": ^22.3.3
+    "@angular/compiler": ^22.3.3
+    "@angular/compiler-cli": ^22.3.3
+    "@angular/core": ^22.3.3
+    "@angular/platform-browser": ^22.3.3
     "@arethetypeswrong/core": ^0.18.5
     "@size-limit/preset-small-lib": ^14.3.0
     "@testing-library/dom": ^10.4.2
@@ -20,18 +27,32 @@ catalog:
     publint: ^0.3.25
     react: ^19.3.1
     react-dom: ^19.3.1
+    rxjs: ^7.8.2
     size-limit: ^14.3.0
     tsdown: ^0.23.7
+    tslib: ^2.9.1
     typescript: ^7.0.2
     vite: ^8.4.0
     vitest: ^5.1.2
     vue: ^3.5.46
+
+# The Angular compiler accepts only TypeScript 6.0, so the Angular wrapper and its example take it from here.
+catalogs:
+    angular:
+        typescript: ~6.0.3
 
 # js-beautify 2.0.3, which @vue/test-utils depends on, pins glob 13 and editorconfig 3 with minimatch 10, all with
 # advisories that Dependabot can't fix. These move them to the fixed majors until js-beautify updates.
 overrides:
     js-beautify>glob: ^14.0.6
     editorconfig>minimatch: ^11.0.8
+
+# Analog's Vite plugin requires typescript without declaring it, so it would get the repo's TypeScript 7, which has
+# no JS API. As a peer it gets the TypeScript 6 of the package that uses it.
+packageExtensions:
+    "@analogjs/vite-plugin-angular":
+        peerDependencies:
+            typescript: "*"
 
 # Supply-chain checks. pnpm 12 defaults to the first three already; they're spelled out so that a change of defaults
 # can't loosen them.
@@ -43,3 +64,10 @@ blockExoticSubdeps: true
 strictDepBuilds: true
 # Fails when a package loses the trusted publisher or provenance that its earlier versions had.
 trustPolicy: no-downgrade
+# The Angular tools bring these. The library build, the tests, and the example's build and dev server work without
+# their scripts (PLAN.md §12).
+allowBuilds:
+    "@parcel/watcher": false
+    esbuild: false
+    lmdb: false
+    msgpackr-extract: false

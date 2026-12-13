@@ -20,3 +20,6 @@ tsconfig.vitest-temp.json
 .vscode/*
 !.vscode/extensions.json
 .claude/settings.local.json
+
+# Angular CLI build cache
+.angular/

@@ -1,0 +1,24 @@
+{
+    "name": "@zimaleto/example-angular",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "ng serve",
+        "build": "ng build"
+    },
+    "dependencies": {
+        "@angular/common": "catalog:",
+        "@angular/compiler": "catalog:",
+        "@angular/core": "catalog:",
+        "@angular/platform-browser": "catalog:",
+        "@zimaleto/zima-angular": "workspace:^",
+        "rxjs": "catalog:",
+        "tslib": "catalog:"
+    },
+    "devDependencies": {
+        "@angular/build": "catalog:",
+        "@angular/cli": "catalog:",
+        "@angular/compiler-cli": "catalog:",
+        "typescript": "catalog:angular"
+    }
+}

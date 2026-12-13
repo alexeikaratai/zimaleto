@@ -1,0 +1,26 @@
+{
+    "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+    "version": 1,
+    "cli": {
+        "analytics": false,
+        "packageManager": "pnpm"
+    },
+    "projects": {
+        "zima-angular": {
+            "projectType": "library",
+            "root": "",
+            "sourceRoot": "src",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:library",
+                    "options": {
+                        "tsConfig": "tsconfig.lib.json",
+                        "outputPath": "dist",
+                        "compilationMode": "partial",
+                        "allowedNonPeerDependencies": ["^@zimaleto/zima$"]
+                    }
+                }
+            }
+        }
+    }
+}
