@@ -62,6 +62,33 @@ useSnowfall(canvas, () => ({ density: 0.5, paused: isPaused.value }));
 - The target is a template ref, a getter or an element. The snow starts once the element is there, moves when the target points to another element, and stops when the component unmounts.
 - The options are an object, a ref, a reactive object or a getter. Changed options go to the running snowfall, also when an array in them is edited in place.
 
+## A pause button
+
+Snow that moves for more than five seconds next to other content needs a way to stop it ([WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)), and the reduced-motion setting alone doesn't count, because most visitors never turn it on. The canvas is hidden from assistive technology and lets clicks through, so the button goes next to it:
+
+```vue
+<script setup lang="ts">
+import { Snowfall } from "@zimaleto/zima-vue";
+import { ref } from "vue";
+
+const isPaused = ref(false);
+</script>
+
+<template>
+    <button
+        type="button"
+        :aria-pressed="isPaused"
+        @click="isPaused = !isPaused"
+    >
+        Pause snow
+    </button>
+    <Snowfall
+        fullscreen
+        :paused="isPaused"
+    />
+</template>
+```
+
 ## Nuxt and server rendering
 
 On the server, `<Snowfall>` renders an empty `<canvas>` and touches no browser API; the snow starts in the browser. The shapes, `drift()`, `text()` and `image()` are safe to call on the server too: `image()` loads its picture only when a snowfall needs it.
