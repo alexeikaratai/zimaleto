@@ -59,6 +59,39 @@ export function Banner({ isPaused }: { isPaused: boolean }) {
 
 The canvas needs a CSS size. The ref has to hold the element when the component mounts and keep the same one.
 
+## A pause button
+
+Snow that moves for more than five seconds next to other content needs a way to stop it ([WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)), and the reduced-motion setting alone doesn't count, because most visitors never turn it on. The canvas is hidden from assistive technology and lets clicks through, so the button goes next to it:
+
+```tsx
+import { Snowfall } from "@zimaleto/zima-react";
+import { useState } from "react";
+
+export function Snow() {
+    const [isPaused, setIsPaused] = useState(false);
+
+    function handleToggle() {
+        setIsPaused(!isPaused);
+    }
+
+    return (
+        <>
+            <button
+                type="button"
+                aria-pressed={isPaused}
+                onClick={handleToggle}
+            >
+                Pause snow
+            </button>
+            <Snowfall
+                fullscreen
+                paused={isPaused}
+            />
+        </>
+    );
+}
+```
+
 ## Next.js and Server Components
 
 The package is marked `"use client"`, so a Server Component can render `<Snowfall>` and pass it the built-in shapes, such as `dendrite` or `bokeh`. `crystals()`, `drift()`, `text()`, `image()` and custom shapes are functions that run in the browser: create them in a client component, as the [Next.js example](https://github.com/alexeikaratai/zimaleto/tree/main/examples/nextjs) does.

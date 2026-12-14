@@ -118,6 +118,31 @@ Flakes that reach the bottom of the canvas settle there, and a drift of snow bui
 - It starts empty, keeps its place when the canvas resizes, freezes with `stop()` and goes with `destroy()`. A new `drift()` passed to `update()` keeps the snow that has settled, and `ground: undefined` clears it.
 - `drift()` returns plain data, so one value can serve several snowfalls, each with a drift of its own. Only bundles that import it pay for it, about 0.9 KB.
 
+## Accessibility
+
+The canvas is decorative: it's `aria-hidden`, lets clicks through, and draws one still frame when the OS asks for reduced motion. Most visitors never turn that setting on, though, and [WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html) asks for a way to stop motion that starts on its own and lasts more than five seconds next to other content. Put a button on the page, outside the snow:
+
+```html
+<button id="snow-toggle" type="button" aria-pressed="false">Pause snow</button>
+```
+
+```ts
+const snow = createSnow();
+const toggle = document.getElementById("snow-toggle");
+
+toggle?.addEventListener("click", () => {
+    const isPaused = toggle.getAttribute("aria-pressed") !== "true";
+    toggle.setAttribute("aria-pressed", String(isPaused));
+    if (isPaused) {
+        snow.stop();
+    } else {
+        snow.start();
+    }
+});
+```
+
+The button belongs to the page, not to the snow, which is hidden from assistive technology. Where it goes, how it looks and whether it remembers the choice is up to the site.
+
 ## Good to know
 
 - The canvas is `aria-hidden` and lets clicks through.
