@@ -159,3 +159,91 @@ describe("toSnippet in Vue", () => {
         expect(toSnippet(INITIAL_OPTIONS, "canvas", "vue")).toContain("useSnowfall(canvas);");
     });
 });
+
+describe("toSnippet in Angular", () => {
+    test("fills an element with a bare <zima-snowfall />", () => {
+        expect(toSnippet(INITIAL_OPTIONS, "container", "angular")).toBe(
+            [
+                'import { Component } from "@angular/core";',
+                'import { Snowfall } from "@zimaleto/zima-angular";',
+                "",
+                "@Component({",
+                '    selector: "app-snow",',
+                "    imports: [Snowfall],",
+                '    template: "<zima-snowfall />",',
+                "})",
+                "export class Snow {}",
+                "",
+            ].join("\n"),
+        );
+    });
+
+    test("covers the page with a fullscreen <zima-snowfall>", () => {
+        expect(toSnippet(INITIAL_OPTIONS, "page", "angular")).toContain(
+            ["    template: `", "        <zima-snowfall", "            fullscreen", "        />", "    `,"].join("\n"),
+        );
+    });
+
+    test("binds values that need an import to fields, and the rest in the template", () => {
+        expect(toSnippet(CHANGED, "container", "angular")).toBe(
+            [
+                'import { Component } from "@angular/core";',
+                'import { dot, drift, Snowfall, star } from "@zimaleto/zima-angular";',
+                "",
+                "@Component({",
+                '    selector: "app-snow",',
+                "    imports: [Snowfall],",
+                "    template: `",
+                "        <zima-snowfall",
+                '            [count]="300"',
+                '            [shapes]="shapes"',
+                '            [ground]="ground"',
+                '            reducedMotion="reduce"',
+                "        />",
+                "    `,",
+                "})",
+                "export class Snow {",
+                "    protected readonly shapes = [dot, star];",
+                "    protected readonly ground = drift();",
+                "}",
+                "",
+            ].join("\n"),
+        );
+    });
+
+    test("quotes strings inside a bound value with single quotes", () => {
+        const options: PlaygroundOptions = { ...INITIAL_OPTIONS, color: ["#fff", "#cfe8ff"] };
+
+        expect(toSnippet(options, "container", "angular")).toContain(`[color]="['#fff', '#cfe8ff']"`);
+    });
+
+    test("snows on a canvas of its own with zimaSnowfall and the options in a field", () => {
+        expect(toSnippet(CHANGED, "canvas", "angular")).toBe(
+            [
+                'import { Component } from "@angular/core";',
+                'import { dot, drift, SnowfallDirective, star } from "@zimaleto/zima-angular";',
+                "",
+                "@Component({",
+                '    selector: "app-snow",',
+                "    imports: [SnowfallDirective],",
+                `    template: '<canvas [zimaSnowfall]="options"></canvas>',`,
+                "})",
+                "export class Snow {",
+                "    protected readonly options = {",
+                "        count: 300,",
+                "        shapes: [dot, star],",
+                "        ground: drift(),",
+                '        reducedMotion: "reduce",',
+                "    };",
+                "}",
+                "",
+            ].join("\n"),
+        );
+    });
+
+    test("puts a bare zimaSnowfall on the canvas when no option changed", () => {
+        expect(toSnippet(INITIAL_OPTIONS, "canvas", "angular")).toContain(
+            '    template: "<canvas zimaSnowfall></canvas>",\n})\nexport class Snow {}',
+        );
+    });
+});

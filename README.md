@@ -7,8 +7,9 @@ Tiny, zero-dependency canvas snowfall for the web. [Live demo](https://alexeikar
 | [`@zimaleto/zima`](packages/zima) | Framework-agnostic core: zero dependencies, about 2.5 KB brotli, plus a `<script>` build |
 | [`@zimaleto/zima-react`](packages/zima-react) | React 19 wrapper, ≤ 650 B on top of the core |
 | [`@zimaleto/zima-vue`](packages/zima-vue) | Vue 3.5 wrapper, ≤ 700 B on top of the core |
+| [`@zimaleto/zima-angular`](packages/zima-angular) | Angular 21+ wrapper, about 1.1 KB on top of the core in a production build |
 
-Examples: [Vite without a framework](examples/vanilla), [the Next.js App Router](examples/nextjs) and [Vite with Vue](examples/vue). The demo is the [playground](apps/playground), deployed from `main`.
+Examples: [Vite without a framework](examples/vanilla), [the Next.js App Router](examples/nextjs), [Vite with Vue](examples/vue) and [the Angular CLI](examples/angular). The demo is the [playground](apps/playground), deployed from `main`.
 
 ## Development
 

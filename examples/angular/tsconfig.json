@@ -1,0 +1,16 @@
+{
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+        "declaration": false,
+        "isolatedDeclarations": false,
+        "paths": {
+            "@zimaleto/zima": ["../../packages/zima/dist/index"]
+        }
+    },
+    "angularCompilerOptions": {
+        "strictTemplates": true,
+        "strictInjectionParameters": true,
+        "strictInputAccessModifiers": true
+    },
+    "files": ["src/main.ts"]
+}

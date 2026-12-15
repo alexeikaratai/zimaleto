@@ -1,0 +1,78 @@
+{
+    "name": "@zimaleto/zima-angular",
+    "version": "0.3.2",
+    "description": "Angular wrapper for zima, a tiny canvas snowfall",
+    "keywords": [
+        "snow",
+        "snowfall",
+        "canvas",
+        "animation",
+        "winter",
+        "angular"
+    ],
+    "homepage": "https://github.com/alexeikaratai/zimaleto/tree/main/packages/zima-angular#readme",
+    "bugs": "https://github.com/alexeikaratai/zimaleto/issues",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/alexeikaratai/zimaleto.git",
+        "directory": "packages/zima-angular"
+    },
+    "license": "MIT",
+    "author": "alexeikaratai",
+    "type": "module",
+    "sideEffects": false,
+    "exports": {
+        ".": "./src/index.ts"
+    },
+    "publishConfig": {
+        "access": "public",
+        "directory": "dist"
+    },
+    "scripts": {
+        "build": "ng build && publint dist --pack false && attw --pack dist --profile esm-only",
+        "typecheck": "ngc -p tsconfig.json",
+        "test": "vitest run --coverage",
+        "test:unit": "vitest run --project unit",
+        "size": "size-limit"
+    },
+    "dependencies": {
+        "@zimaleto/zima": "workspace:*"
+    },
+    "peerDependencies": {
+        "@angular/core": "^21.0.0 || ^22.0.0"
+    },
+    "devDependencies": {
+        "@analogjs/vite-plugin-angular": "^3.1.0",
+        "@angular/build": "catalog:",
+        "@angular/cli": "catalog:",
+        "@angular/common": "catalog:",
+        "@angular/compiler": "catalog:",
+        "@angular/compiler-cli": "catalog:",
+        "@angular/core": "catalog:",
+        "@angular/platform-browser": "catalog:",
+        "@angular/platform-server": "^22.3.3",
+        "@arethetypeswrong/cli": "^0.18.5",
+        "@size-limit/preset-small-lib": "catalog:",
+        "@types/node": "catalog:",
+        "@vitest/coverage-v8": "catalog:",
+        "happy-dom": "catalog:",
+        "publint": "catalog:",
+        "rxjs": "catalog:",
+        "size-limit": "catalog:",
+        "tslib": "catalog:",
+        "typescript": "catalog:angular",
+        "vitest": "catalog:"
+    },
+    "size-limit": [
+        {
+            "name": "import { Snowfall }",
+            "path": "dist/fesm2022/zimaleto-zima-angular.mjs",
+            "import": "{ Snowfall }",
+            "limit": "1.7 KB",
+            "ignore": [
+                "@zimaleto/zima",
+                "@angular/core"
+            ]
+        }
+    ]
+}

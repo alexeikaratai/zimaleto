@@ -51,6 +51,14 @@ describe("<CodeView>", () => {
         expect(shownCode()).toContain('<Snowfall\n        fullscreen\n        :count="300"\n    />');
     });
 
+    test("switches to Angular", () => {
+        renderView();
+
+        fireEvent.click(screen.getByRole("button", { name: "Angular" }));
+
+        expect(shownCode()).toContain('<zima-snowfall\n            fullscreen\n            [count]="300"\n        />');
+    });
+
     test("copies the code on show", () => {
         renderView();
 

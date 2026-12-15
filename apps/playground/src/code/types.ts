@@ -1,5 +1,5 @@
 /** Which package the code uses: a framework wrapper, or the core on its own. */
-export type CodeFlavor = "react" | "vue" | "javascript";
+export type CodeFlavor = "react" | "vue" | "angular" | "javascript";
 
 /** One option as code: its name, its value written out, and the exports the value needs. */
 export type OptionCode = {
