@@ -2,7 +2,7 @@
 
 > Tiny, zero-dependency canvas snowfall. Framework-agnostic TypeScript core + thin framework wrappers (React, Vue and Angular).
 
-Status: **0.3.2 released**, with M9 · Vue since 0.3.0 (§12); **M10 · Angular** in review (§12) · Last updated: 2026-12-13 · Repo: [alexeikaratai/zimaleto](https://github.com/alexeikaratai/zimaleto) · npm: `@zimaleto/*`
+Status: **0.3.2 released**, with M9 · Vue since 0.3.0 (§12); **M10 · Angular** merged, ships in 0.4.0 (§12) · Last updated: 2026-12-15 · Repo: [alexeikaratai/zimaleto](https://github.com/alexeikaratai/zimaleto) · npm: `@zimaleto/*`
 
 Working rules and code style: [CLAUDE.md](CLAUDE.md).
 
@@ -24,12 +24,12 @@ Snow piling up on page elements (M8 covers the bottom of the canvas), mouse/scro
 
 ## 2. Tech stack
 
-Versions are the latest on the public npm registry as of 2026-11-28 and are never copied from other projects. All peer ranges are compatible. A package added later is installed at its latest version.
+Versions are the latest on the public npm registry as of 2026-12-15 and are never copied from other projects. All peer ranges are compatible. A package added later is installed at its latest version.
 
 | Area | Tool | Version | Notes |
 |---|---|---|---|
 | Runtime (dev) | Node via nvm | **26.13.x LTS** | `.nvmrc` = `26` |
-| Package manager | pnpm workspaces | 12.23.x | `packageManager` field pins it; `catalog:` keeps shared versions in one place |
+| Package manager | pnpm workspaces | 12.29.x | `packageManager` field pins it; `catalog:` keeps shared versions in one place |
 | Monorepo orchestration | Turborepo | 2.11.x | task graph + local cache |
 | Language | TypeScript | 7.0.x | native compiler; used for type-checking only. 7.0 ships no JS API; nothing in this stack needs one, but Angular's compiler does, so the Angular wrapper and its example use 6.0 (§12) |
 | Library build | tsdown (Rolldown) | 0.23.x | successor of tsup; supports TS 7; declarations generated via `isolatedDeclarations` (oxc) |
@@ -40,18 +40,18 @@ Versions are the latest on the public npm registry as of 2026-11-28 and are neve
 | Build checks | acorn | 8.19.x | the `dist` tests parse each build as ES2020 (§4) |
 | Playground | Vite + @vitejs/plugin-react | 8.4.x / 6.3.x | also deployed as the demo on GitHub Pages |
 | Playground: share link | zod (`zod/mini`) | 4.6.x | checks the values a share link brings in; only the playground uses it |
-| Example app | Next.js | 16.4.x | the App Router example; `next build` type-checks with TypeScript 7 |
+| Example app | Next.js | 16.5.x | the App Router example; `next build` type-checks with TypeScript 7 |
 | Example app: Vue | @vitejs/plugin-vue | 6.1.x | compiles the Vue example's single-file component |
 | Tests | **Vitest** + @vitest/ui | 5.1.x | single test runner for every package; the UI backs `pnpm test:ui`; see §8 |
 | Tests: coverage | @vitest/coverage-v8 | 5.1.x | thresholds enforced in CI |
-| Tests: real browser | @vitest/browser-playwright + Playwright (Chromium) | 5.1.x / 1.65.x | real canvas, observers, rAF |
+| Tests: real browser | @vitest/browser-playwright + Playwright (Chromium) | 5.1.x / 1.66.x | real canvas, observers, rAF |
 | Tests: DOM / React | happy-dom + @testing-library/react + @testing-library/dom | 21.0.x / 16.3.x / 10.4.x | React wrapper tests; the DOM package is a required peer of Testing Library React |
 | Tests: Vue | @vue/test-utils | 2.6.x | Vue wrapper tests; @testing-library/vue hasn't had a release since 2024 |
 | Lint + format | Biome | 2.6.x | the only linter and formatter (no Prettier, no ESLint); run from the root |
 | Git hooks | husky | 9.1.x | pre-commit runs Biome on staged files |
 | Size budget | size-limit + preset-small-lib | 14.3.x | fails CI if a budget is exceeded |
 | Package checks | publint + @arethetypeswrong/core | 0.3.x / 0.18.x | run by tsdown; they fail CI through `failOnWarn` (§4) |
-| Releases | Changesets + @changesets/changelog-github | 3.1.x / 2.0.x | `changesets/action` v2; npm trusted publishing with staged releases (OIDC, provenance) |
+| Releases | Changesets + @changesets/changelog-github | 3.2.x / 2.0.x | `changesets/action` v2; npm trusted publishing with staged releases (OIDC, provenance) |
 
 ---
 
