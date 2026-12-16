@@ -51,7 +51,7 @@
         "@angular/core": "catalog:",
         "@angular/platform-browser": "catalog:",
         "@angular/platform-server": "^22.3.3",
-        "@arethetypeswrong/cli": "^0.18.5",
+        "@arethetypeswrong/cli": "^0.18.6",
         "@size-limit/preset-small-lib": "catalog:",
         "@types/node": "catalog:",
         "@vitest/coverage-v8": "catalog:",
