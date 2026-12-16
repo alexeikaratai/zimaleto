@@ -1,5 +1,12 @@
 # @zimaleto/zima-vue
 
+## 0.4.0
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @zimaleto/zima@0.4.0
+
 ## 0.3.2
 
 ### Patch Changes
