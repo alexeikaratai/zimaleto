@@ -1,6 +1,6 @@
 {
     "name": "@zimaleto/zima-vue",
-    "version": "0.3.2",
+    "version": "0.4.0",
     "description": "Vue wrapper for zima, a tiny canvas snowfall",
     "keywords": [
         "snow",
