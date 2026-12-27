@@ -25,6 +25,26 @@ export function opaqueArea(canvas: HTMLCanvasElement): number {
     return area;
 }
 
+/** How many pixels are less than opaque under an opaque one in the same column of device pixels: gaps in solid snow. */
+export function buriedGaps(canvas: HTMLCanvasElement): number {
+    const context = canvas.getContext("2d") as CanvasRenderingContext2D;
+    const { width, height } = canvas;
+    const { data } = context.getImageData(0, 0, width, height);
+    let gaps = 0;
+
+    for (let x = 0; x < width; x += 1) {
+        let isBuried = false;
+
+        for (let y = 0; y < height; y += 1) {
+            const isOpaque = data[(y * width + x) * 4 + 3] === 255;
+            gaps += Number(isBuried && !isOpaque);
+            isBuried ||= isOpaque;
+        }
+    }
+
+    return gaps;
+}
+
 /** How opaque a row of device pixels is on average, from 0 to 1, counted from the top. */
 export function rowOpacity(canvas: HTMLCanvasElement, row: number): number {
     const context = canvas.getContext("2d") as CanvasRenderingContext2D;

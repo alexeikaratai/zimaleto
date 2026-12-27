@@ -507,7 +507,7 @@ Tests live in a `__tests__/` folder in the module they test, one file per topic,
 - **Drift** (`drift.browser.test.ts`, fast seeded snow on the manual clock)
   - It builds an opaque layer at the bottom and stays below its depth. Faint flakes settle into snow as solid as opaque ones make, and a flake rests on the snow it hit (`stamp.test.ts`).
   - It doesn't grow while stopped, disappears with `update({ ground: undefined })`, keeps its snow when a new `drift()` changes the depth, and is cut down to a smaller one.
-  - It melts away once the snow stops, stays at the bottom when the canvas grows taller, stretches with a wider one, and is redrawn at a new pixel ratio.
+  - It melts away once the snow stops, stays solid while it melts under falling snow, stays at the bottom when the canvas grows taller, stretches with a wider one, and is redrawn at a new pixel ratio.
   - It stays still under `static` reduced motion, gives each snowfall its own drift when they share a value, gathers snow without stamps from shapes that aren't ready, copes with a canvas that has no width, and leaves a canvas target clear after `destroy()`.
 - **Cursor** (`pointer/__tests__/`, a `scatter()` started over a canvas at the top left of the viewport, stepped by hand, with `pointermove` events on `window`)
   - Pushing: a flake near the path moves away from it, one on the path goes along with the cursor, one beyond the reach stays put, and the push fades until the flake falls on its own. A jump faster than 8,000 px/s, a pointer that stays still, a ground without settled snow and a stopped pointer push or dig nothing.
@@ -848,7 +848,7 @@ createSnow({ ground: drift({ depth: 40 }) });
     - A settling flake is stamped onto the layer with its own sprite and color, fully opaque because settled snow is solid, resting on the snow it hit. The columns it raised are filled in the snow's color and half bury it. The drift is made of the flakes that fell, without holes: a faint stamp would let the page show through, and one set on top of its own snow would hang over a lower neighbor.
     - Each frame copies the layer once, behind the falling flakes.
   - At full depth, flakes still settle and refresh the surface, but the drift stops growing.
-  - Melting lowers the height map and moves the layer down a pixel at a time.
+  - Melting moves the layer down a whole pixel at a time and lowers the height map exactly as far, so the snow that lands next meets the snow under it without a clear row of pixels between them.
   - A flake whose shape isn't ready, such as an `image()` that's still loading, settles without a stamp.
 - **Cost.**
   - Per frame: one height-map read per flake, and one `drawImage` for the layer.

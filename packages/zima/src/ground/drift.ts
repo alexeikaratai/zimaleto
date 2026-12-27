@@ -48,8 +48,9 @@ function createDrift(initial: DriftGround): GroundLayer {
             const sunk = (meltRate * elapsedMs) / 1000;
 
             if (sunk > 0) {
-                melt(columns, sunk);
-                picture.sink(sunk);
+                // The heights go down only as far as the picture did: lower, and the snow that next lands on a column
+                // would leave a row of pixels clear between it and the snow under it.
+                melt(columns, picture.sink(sunk));
             }
 
             for (const flake of flakes) {
