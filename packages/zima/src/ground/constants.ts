@@ -12,5 +12,5 @@ export const GROWTH = 2;
 export const DEFAULT_DEPTH = 40;
 /** Room above the deepest drift for the flakes stamped on top, in radii of the largest flake. */
 export const STAMP_ROOM = 2;
-/** How far a stamped flake sits above the surface, in radii: mostly on top, a little sunk in. */
+/** How far a stamped flake sits above the snow it hit, in radii; the snow it brings then half buries it. */
 export const STAMP_LIFT = 0.3;

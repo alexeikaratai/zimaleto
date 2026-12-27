@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { hasVisiblePixels, rowOpacity } from "../../__tests__/support/canvas";
+import { hasVisiblePixels, opaqueArea, rowOpacity } from "../../__tests__/support/canvas";
 import { addCanvas, addContainer } from "../../__tests__/support/dom";
 import { type StartedSnow, startSnow } from "../../__tests__/support/engine";
 import { stubMediaQueries, stubPixelRatio } from "../../__tests__/support/media";
@@ -45,6 +45,18 @@ describe("drift", () => {
         letItSnow(started);
 
         expect(bottomOpacity(started.snow.canvas)).toBeGreaterThan(0.95);
+    });
+
+    test("settles faint flakes into snow as solid as opaque ones make", () => {
+        const faint = startDriftingSnow({ opacity: 0.4 });
+        const opaque = startDriftingSnow();
+        letItSnow(faint);
+        letItSnow(opaque);
+
+        faint.snow.update({ count: 0 });
+        opaque.snow.update({ count: 0 });
+
+        expect(opaqueArea(faint.snow.canvas)).toBe(opaqueArea(opaque.snow.canvas));
     });
 
     test("stays below its depth, so the canvas above it is mostly clear", () => {
