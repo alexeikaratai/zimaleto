@@ -1,5 +1,11 @@
 # @zimaleto/zima
 
+## 0.4.1
+
+### Patch Changes
+
+- [#33](https://github.com/alexeikaratai/zimaleto/pull/33) [`e6980ff`](https://github.com/alexeikaratai/zimaleto/commit/e6980ffe21da35b15a77e587dd5cc3fb0f85a689) Thanks [@alexeikaratai](https://github.com/alexeikaratai)! - Settled snow stays solid: faint flakes no longer leave see-through spots on the drift, and a flake rests on the snow it fell on instead of on top of the snow it brings, so it no longer leaves a dark pocket over a lower neighbor.
+
 ## 0.4.0
 
 No changes in this release.

@@ -1,5 +1,12 @@
 # @zimaleto/zima-react
 
+## 0.4.1
+
+### Patch Changes
+
+- Updated dependencies [[`e6980ff`](https://github.com/alexeikaratai/zimaleto/commit/e6980ffe21da35b15a77e587dd5cc3fb0f85a689)]:
+  - @zimaleto/zima@0.4.1
+
 ## 0.4.0
 
 ### Patch Changes
