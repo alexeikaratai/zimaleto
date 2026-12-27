@@ -2,7 +2,7 @@
 
 > Tiny, zero-dependency canvas snowfall. Framework-agnostic TypeScript core + thin framework wrappers (React, Vue and Angular).
 
-Status: **0.3.2 released**, with M9 · Vue since 0.3.0 (§12); **M10 · Angular** merged, ships in 0.4.0 (§12) · Last updated: 2026-12-15 · Repo: [alexeikaratai/zimaleto](https://github.com/alexeikaratai/zimaleto) · npm: `@zimaleto/*`
+Status: **0.4.0 released**, with M9 · Vue since 0.3.0 and M10 · Angular since 0.4.0 (§12) · Last updated: 2026-12-24 · Repo: [alexeikaratai/zimaleto](https://github.com/alexeikaratai/zimaleto) · npm: `@zimaleto/*`
 
 Working rules and code style: [CLAUDE.md](CLAUDE.md).
 
@@ -980,7 +980,7 @@ useSnowfall(canvas, () => ({ density: 0.5, paused: isPaused.value }));
 
   The library build, the tests, and the example's build and dev server all work without them, so `allowBuilds` lists all four as `false` (owner's decision, §10).
 - **Playground.** The code view gets an Angular tab: `<zima-snowfall>` in a component, or `zimaSnowfall` on a canvas with the options in a field. Values that need an import, such as shapes and `drift()`, become fields of the component, because a template reads only the component.
-- **Release.** A `minor` changeset, so every package moves to 0.4.0 (fixed mode). Before the Version Packages PR is merged, the owner stages `@zimaleto/zima-angular` once as a 0.0.0 placeholder and adds the trusted publisher, as in M9. The placeholder is rejected only after 0.4.0 is approved.
+- **Release.** A `minor` changeset, so every package moves to 0.4.0 (fixed mode). Before the Version Packages PR is merged, the owner stages `@zimaleto/zima-angular` once as a 0.0.0 placeholder and adds the trusted publisher, as in M9. The placeholder is rejected only after 0.4.0 is approved. 0.4.0 came out on 2026-12-24.
 - **The spike (2026-12-03)** answered five questions with a prototype, which the bullets above describe:
   1. **Where the canvas goes.** The host is the layer, and the core adds the canvas. A TestBed test showed that `class` and a static `style` on `<zima-snowfall>` reach it.
   2. **How Vitest compiles the components.** With Analog's plugin. Plain JIT fails on signal inputs, and the CLI runner stays outside the root `projects` config.
