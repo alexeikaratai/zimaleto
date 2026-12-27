@@ -38,12 +38,11 @@ export function createDriftLayer(width: number, height: number, pixelRatio: numb
             const sin = Math.sin(flake.angle) * pixelRatio;
             const extent = flake.radius * SPRITE_EXTENT;
 
-            // Restored afterwards, because the bands are filled without a transform and fully opaque.
-            context.save();
+            // Fully opaque, because settled snow is solid: a faint flake on top would show the page through the drift.
             context.setTransform(cos, sin, -sin, cos, x * pixelRatio, (height - lift) * pixelRatio);
-            context.globalAlpha = flake.opacity;
             context.drawImage(sprite, -extent, -extent, extent * 2, extent * 2);
-            context.restore();
+            // The bands are filled without a transform.
+            context.resetTransform();
         },
         sink(amount) {
             unsunk += amount * pixelRatio;

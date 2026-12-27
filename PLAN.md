@@ -498,7 +498,7 @@ Tests live in a `__tests__/` folder in the module they test, one file per topic,
 - **`update()`:** changing `color`, `shapes` or the largest `size` rebuilds sprites; changing `wind` doesn't. With a seed, flakes that `update()` adds get places of their own instead of copying the first ones.
 - **`image()`:** flakes with an image shape appear only after the image has loaded, and a picture that fails to load rejects `ready`. A shape whose `ready` rejects is never drawn and causes no unhandled rejection.
 - **Drift** (`drift.browser.test.ts`, fast seeded snow on the manual clock)
-  - It builds an opaque layer at the bottom and stays below its depth.
+  - It builds an opaque layer at the bottom and stays below its depth. Faint flakes settle into snow as solid as opaque ones make, and a flake rests on the snow it hit (`stamp.test.ts`).
   - It doesn't grow while stopped, disappears with `update({ ground: undefined })`, keeps its snow when a new `drift()` changes the depth, and is cut down to a smaller one.
   - It melts away once the snow stops, stays at the bottom when the canvas grows taller, stretches with a wider one, and is redrawn at a new pixel ratio.
   - It stays still under `static` reduced motion, gives each snowfall its own drift when they share a value, gathers snow without stamps from shapes that aren't ready, copes with a canvas that has no width, and leaves a canvas target clear after `destroy()`.
@@ -830,7 +830,7 @@ createSnow({ ground: drift({ depth: 40 }) });
     - the flake respawns at the top.
   - **The layer.**
     - The drift is drawn on a cached layer as wide as the canvas and `depth` high.
-    - A settling flake is stamped onto the layer with its own sprite, color and opacity, and the columns it raised are filled below it in its color. The drift is made of the flakes that fell, without holes.
+    - A settling flake is stamped onto the layer with its own sprite and color, fully opaque because settled snow is solid, resting on the snow it hit. The columns it raised are filled in the snow's color and half bury it. The drift is made of the flakes that fell, without holes: a faint stamp would let the page show through, and one set on top of its own snow would hang over a lower neighbor.
     - Each frame copies the layer once, behind the falling flakes.
   - At full depth, flakes still settle and refresh the surface, but the drift stops growing.
   - Melting lowers the height map and moves the layer down a pixel at a time.
