@@ -7,6 +7,10 @@ describe("package entry", () => {
         expect(vue.drift).toBe(core.drift);
     });
 
+    test("re-exports scatter(), so users need only this package", () => {
+        expect(vue.scatter).toBe(core.scatter);
+    });
+
     test("re-exports the core shapes, so users need only this package", () => {
         const shapes = [vue.dot, vue.star, vue.crystal, vue.dendrite, vue.bokeh, vue.crystals, vue.text, vue.image];
 

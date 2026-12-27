@@ -48,6 +48,8 @@ describe("readShareHash", () => {
                 crystalCount: 12,
                 isDrifting: true,
                 driftDepth: 60,
+                isScattering: true,
+                scatterRadius: 120,
                 density: 1.5,
                 speed: [30, 120],
                 wind: -40,

@@ -14,3 +14,5 @@ export const DEFAULT_DEPTH = 40;
 export const STAMP_ROOM = 2;
 /** How far a stamped flake sits above the snow it hit, in radii; the snow it brings then half buries it. */
 export const STAMP_LIFT = 0.3;
+/** How much deeper than the scoop's edge a cut column goes, in CSS px, so the edge's antialiased pixels get covered. */
+export const SCOOP_MARGIN = 1;

@@ -4,6 +4,7 @@ import type { SnowOptions } from "./options";
 export type { Snow } from "./engine";
 export { type DriftOptions, drift, type Ground, type GroundLayer } from "./ground";
 export type { Range, ReducedMotion, SnowOptions } from "./options";
+export { type Pointer, type PointerLayer, type ScatterOptions, scatter } from "./pointer";
 export {
     bokeh,
     crystal,

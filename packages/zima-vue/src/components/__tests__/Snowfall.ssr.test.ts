@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { crystals, drift, image, text } from "@zimaleto/zima";
+import { crystals, drift, image, scatter, text } from "@zimaleto/zima";
 import { describe, expect, test } from "vitest";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
@@ -17,9 +17,9 @@ describe("<Snowfall> on the server", () => {
         );
     });
 
-    test("takes shapes and a drift made on the server", async () => {
+    test("takes shapes, a drift and a scatter made on the server", async () => {
         const shapes = [text("❄"), image("/snowflake.png"), ...crystals(3)];
-        const app = createSSRApp({ render: () => h(Snowfall, { shapes, ground: drift() }) });
+        const app = createSSRApp({ render: () => h(Snowfall, { shapes, ground: drift(), pointer: scatter() }) });
 
         const html = await renderToString(app);
 

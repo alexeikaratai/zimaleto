@@ -6,6 +6,7 @@ const CHANGED: PlaygroundOptions = {
     ...INITIAL_OPTIONS,
     shapeWeights: { ...INITIAL_OPTIONS.shapeWeights, star: 1 },
     isDrifting: true,
+    isScattering: true,
     count: 300,
     reducedMotion: "reduce",
 };
@@ -32,12 +33,13 @@ describe("toSnippet in plain JavaScript", () => {
     test("passes the changed options and imports what they use", () => {
         expect(toSnippet(CHANGED, "page", "javascript")).toBe(
             [
-                'import { createSnow, dot, drift, star } from "@zimaleto/zima";',
+                'import { createSnow, dot, drift, scatter, star } from "@zimaleto/zima";',
                 "",
                 "const snow = createSnow({",
                 "    count: 300,",
                 "    shapes: [dot, star],",
                 "    ground: drift(),",
+                "    pointer: scatter(),",
                 '    reducedMotion: "reduce",',
                 "});",
                 "",
@@ -60,12 +62,13 @@ describe("toSnippet in React", () => {
     test("passes the changed options as props, strings without braces", () => {
         expect(toSnippet(CHANGED, "container", "react")).toBe(
             [
-                'import { dot, drift, Snowfall, star } from "@zimaleto/zima-react";',
+                'import { dot, drift, scatter, Snowfall, star } from "@zimaleto/zima-react";',
                 "",
                 "<Snowfall",
                 "    count={300}",
                 "    shapes={[dot, star]}",
                 "    ground={drift()}",
+                "    pointer={scatter()}",
                 '    reducedMotion="reduce"',
                 "/>",
                 "",
@@ -122,6 +125,7 @@ describe("toSnippet in Vue", () => {
                 '        :count="300"',
                 '        :shapes="[dot, star]"',
                 '        :ground="drift()"',
+                '        :pointer="scatter()"',
                 '        reduced-motion="reduce"',
                 "    />",
             ].join("\n"),
@@ -188,7 +192,7 @@ describe("toSnippet in Angular", () => {
         expect(toSnippet(CHANGED, "container", "angular")).toBe(
             [
                 'import { Component } from "@angular/core";',
-                'import { dot, drift, Snowfall, star } from "@zimaleto/zima-angular";',
+                'import { dot, drift, scatter, Snowfall, star } from "@zimaleto/zima-angular";',
                 "",
                 "@Component({",
                 '    selector: "app-snow",',
@@ -198,6 +202,7 @@ describe("toSnippet in Angular", () => {
                 '            [count]="300"',
                 '            [shapes]="shapes"',
                 '            [ground]="ground"',
+                '            [pointer]="pointer"',
                 '            reducedMotion="reduce"',
                 "        />",
                 "    `,",
@@ -205,6 +210,7 @@ describe("toSnippet in Angular", () => {
                 "export class Snow {",
                 "    protected readonly shapes = [dot, star];",
                 "    protected readonly ground = drift();",
+                "    protected readonly pointer = scatter();",
                 "}",
                 "",
             ].join("\n"),
@@ -221,7 +227,7 @@ describe("toSnippet in Angular", () => {
         expect(toSnippet(CHANGED, "canvas", "angular")).toBe(
             [
                 'import { Component } from "@angular/core";',
-                'import { dot, drift, SnowfallDirective, star } from "@zimaleto/zima-angular";',
+                'import { dot, drift, scatter, SnowfallDirective, star } from "@zimaleto/zima-angular";',
                 "",
                 "@Component({",
                 '    selector: "app-snow",',
@@ -233,6 +239,7 @@ describe("toSnippet in Angular", () => {
                 "        count: 300,",
                 "        shapes: [dot, star],",
                 "        ground: drift(),",
+                "        pointer: scatter(),",
                 '        reducedMotion: "reduce",',
                 "    };",
                 "}",

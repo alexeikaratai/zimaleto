@@ -41,7 +41,7 @@ Biome is the only formatter and linter: no Prettier, no ESLint. The settings liv
 
 ### Structure
 
-- Group code into folders by module, each with one job: the core has `engine/`, `ground/`, `options/`, `physics/` and `shapes/`; the React wrapper has `components/`, `hooks/` and `options/`; the Vue wrapper has `components/`, `composables/` and `options/`; the Angular wrapper has `components/`, `directives/`, `lifecycle/` and `options/`; and the playground has `controls/`, `fields/`, `stage/`, `options/`, `performance/`, `code/` and `share/`.
+- Group code into folders by module, each with one job: the core has `engine/`, `ground/`, `options/`, `physics/`, `pointer/` and `shapes/`; the React wrapper has `components/`, `hooks/` and `options/`; the Vue wrapper has `components/`, `composables/` and `options/`; the Angular wrapper has `components/`, `directives/`, `lifecycle/` and `options/`; and the playground has `controls/`, `fields/`, `stage/`, `options/`, `performance/`, `code/` and `share/`.
 - Every module folder has:
   - an `index.ts` barrel, its surface for other modules;
   - a `types.ts` for its types and a `constants.ts` for its constants, once it has any (no empty files);

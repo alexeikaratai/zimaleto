@@ -11,6 +11,7 @@ import {
     step,
     swayOffset,
 } from "../physics";
+import type { PointerLayer } from "../pointer";
 import { mountCanvas } from "./canvas";
 import { SLACKED_SECOND_MS, SPRITE_EXTENT } from "./constants";
 import { createSpriteCache } from "./sprites";
@@ -24,6 +25,7 @@ export function createEngine(target: HTMLElement | undefined, initialOptions: Sn
     const flakes: Flake[] = [];
     let options = initialOptions;
     let ground: GroundLayer | undefined;
+    let pointer: PointerLayer | undefined;
     let settings: Settings;
     let random: Random;
     // What the flakes were last rolled from, so updates that don't change their look leave them alone.
@@ -99,6 +101,8 @@ export function createEngine(target: HTMLElement | undefined, initialOptions: Sn
             wind: settings.wind + gustAt(animationMs / 1000, settings.gust),
             random,
         });
+        // Before the ground, so that snow the cursor throws up leaves the surface before it could settle again.
+        pointer?.move(flakes, stepMs, random, ground);
         ground?.settle(flakes, stepMs, random, spriteOf);
         draw();
     }
@@ -190,6 +194,8 @@ export function createEngine(target: HTMLElement | undefined, initialOptions: Sn
         }
 
         ground = options.ground?.start(ground);
+        pointer?.stop();
+        pointer = options.pointer?.start(canvas, settings);
         refresh();
     }
 
@@ -247,6 +253,7 @@ export function createEngine(target: HTMLElement | undefined, initialOptions: Sn
 
             isDestroyed = true;
             syncLoop();
+            pointer?.stop();
             resizeObserver.disconnect();
             intersectionObserver.disconnect();
             document.removeEventListener("visibilitychange", syncLoop);

@@ -1,4 +1,4 @@
-import { COLUMN_WIDTH, GROWTH, MAX_RISE } from "./constants";
+import { COLUMN_WIDTH, GROWTH, MAX_RISE, SCOOP_MARGIN } from "./constants";
 import type { Growth } from "./types";
 
 /**
@@ -53,6 +53,31 @@ export function settle(heights: number[], x: number, radius: number, depth: numb
     for (let column = first; column <= last; column += 1) {
         for (let remaining = share * shelterAt(column); remaining > 0; remaining -= MAX_RISE) {
             pileUp(heights, column, Math.min(remaining, MAX_RISE), depth, onGrow);
+        }
+    }
+}
+
+/**
+ * Scoops the snow under a circle of `radius` centered `x` CSS px from the left and `level` CSS px above the bottom, as
+ * if the cursor had swept through: every column the circle overlaps drops to the deepest point of the circle's lower
+ * edge over it, and a pixel more. A picture cleared along the exact circle then never reaches below a column's height,
+ * so the snow that later fills the column from its height up leaves no gaps.
+ */
+export function cut(heights: number[], x: number, level: number, radius: number, onCut: Growth): void {
+    const first = Math.max(0, Math.floor((x - radius) / COLUMN_WIDTH));
+    const last = Math.min(heights.length - 1, Math.floor((x + radius) / COLUMN_WIDTH));
+
+    for (let column = first; column <= last; column += 1) {
+        const left = column * COLUMN_WIDTH;
+        // The circle reaches deepest over the part of the column closest to its center.
+        const offset = Math.min(Math.max(x, left), left + COLUMN_WIDTH) - x;
+        const reach = radius * radius - offset * offset;
+        const height = heights[column] as number;
+        const floor = Math.max(0, level - Math.sqrt(Math.max(0, reach)) - SCOOP_MARGIN);
+
+        if (reach > 0 && height > floor) {
+            heights[column] = floor;
+            onCut(column, height, floor);
         }
     }
 }

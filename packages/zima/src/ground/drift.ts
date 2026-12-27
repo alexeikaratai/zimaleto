@@ -82,6 +82,9 @@ function createDrift(initial: DriftGround): GroundLayer {
                 context.drawImage(layer.canvas, 0, context.canvas.height - layer.canvas.height);
             }
         },
+        settled() {
+            return [heights as number[], layer as DriftLayer, height];
+        },
     };
 
     reconfigure.set(ground, (next) => {

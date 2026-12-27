@@ -4,6 +4,7 @@ import { AmountSection } from "./AmountSection";
 import { DriftSection } from "./DriftSection";
 import { LookSection } from "./LookSection";
 import { MotionSection } from "./MotionSection";
+import { PointerSection } from "./PointerSection";
 import { PerformanceSection } from "./performance";
 import { RenderingSection } from "./RenderingSection";
 import { ShapesSection } from "./shapes";
@@ -70,6 +71,10 @@ export function Controls({
                 options={options}
                 onOptionsChange={onOptionsChange}
                 onRestart={onRestart}
+            />
+            <PointerSection
+                options={options}
+                onOptionsChange={onOptionsChange}
             />
             <LookSection
                 options={options}

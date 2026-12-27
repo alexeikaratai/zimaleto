@@ -20,6 +20,8 @@ export type PlaygroundOptions = {
     isDrifting: boolean;
     driftDepth: number;
     driftMelt: number;
+    isScattering: boolean;
+    scatterRadius: number;
     count: number;
     density: number | undefined;
     size: [number, number];
@@ -61,5 +63,6 @@ export type BoundedOption =
     | "opacity"
     | "driftDepth"
     | "driftMelt"
+    | "scatterRadius"
     | "shapeWeight"
     | "crystalCount";

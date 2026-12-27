@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { COLUMN_WIDTH } from "../constants";
-import { createHeightMap, melt, resample, settle, shelterAt } from "../heightMap";
+import { createHeightMap, cut, melt, resample, settle, shelterAt } from "../heightMap";
 
 const DEPTH = 40;
 // The steepest rise between neighbors that the angle of repose allows, in CSS px.
@@ -91,6 +91,89 @@ describe("settle", () => {
         const bands = settleFlake(heights, 1, 5);
 
         expect(bands.every(([column]) => column >= 0 && column < heights.length)).toBe(true);
+    });
+});
+
+// Scoops a circle out of a flat drift and returns every column it lowered.
+function scoop(heights: number[], x: number, level: number, radius: number): GrownBand[] {
+    const bands: GrownBand[] = [];
+    cut(heights, x, level, radius, (column, from, to) => bands.push([column, from, to]));
+
+    return bands;
+}
+
+function flatDrift(width: number, height: number): number[] {
+    return createHeightMap(width).fill(height);
+}
+
+describe("cut", () => {
+    test("scoops the column under the center down to the circle's lowest point, a pixel deeper", () => {
+        const heights = flatDrift(400, 20);
+
+        scoop(heights, 202, 20, 8);
+
+        expect(heights[50]).toBe(11);
+    });
+
+    test("scoops a column off the center down to the circle's lowest point over it", () => {
+        const heights = flatDrift(400, 20);
+
+        scoop(heights, 202, 20, 8);
+
+        // Column 52 starts 6 px from the center, where the circle reaches deepest over it.
+        expect(heights[52]).toBeCloseTo(20 - Math.sqrt(8 * 8 - 6 * 6) - 1);
+    });
+
+    test("leaves a column that the circle only touches", () => {
+        const heights = flatDrift(400, 20);
+
+        scoop(heights, 200, 20, 8);
+
+        expect(heights[52]).toBe(20);
+    });
+
+    test("leaves a column that is already below the scoop", () => {
+        const heights = flatDrift(400, 5);
+
+        const bands = scoop(heights, 202, 20, 8);
+
+        expect([bands, heights[50]]).toStrictEqual([[], 5]);
+    });
+
+    test("reports each column it lowered, from its old height to its new one", () => {
+        const heights = flatDrift(400, 20);
+
+        const bands = scoop(heights, 202, 20, 8);
+
+        expect(bands.every(([column, from, to]) => from === 20 && to === heights[column])).toBe(true);
+    });
+
+    test("stops at the ground", () => {
+        const heights = flatDrift(400, 20);
+
+        scoop(heights, 202, 3, 8);
+
+        expect(heights[50]).toBe(0);
+    });
+
+    test("ignores the part of the circle beside the canvas", () => {
+        const heights = flatDrift(40, 20);
+
+        scoop(heights, 2, 20, 8);
+        scoop(heights, 38, 20, 8);
+
+        expect(heights.map((height) => height < 20)).toStrictEqual([
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            true,
+        ]);
     });
 });
 

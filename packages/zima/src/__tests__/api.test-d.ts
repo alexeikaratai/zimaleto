@@ -8,10 +8,13 @@ import {
     dot,
     drift,
     type Ground,
+    type Pointer,
     type Range,
+    type ScatterOptions,
     type Shape,
     type Snow,
     type SnowOptions,
+    scatter,
     star,
     type WeightedShape,
 } from "../index";
@@ -148,5 +151,29 @@ describe("drift", () => {
 
     test("returns a Ground", () => {
         expectTypeOf(drift).returns.toEqualTypeOf<Ground>();
+    });
+});
+
+describe("pointer option", () => {
+    test("accepts a scatter", () => {
+        expectTypeOf({ pointer: scatter({ radius: 80 }) }).toExtend<SnowOptions>();
+    });
+
+    test("rejects plain options that didn't come from scatter()", () => {
+        expectTypeOf<{ pointer: { radius: 80 } }>().not.toExtend<SnowOptions>();
+    });
+});
+
+describe("scatter", () => {
+    test("takes an optional radius", () => {
+        expectTypeOf<ScatterOptions>().toEqualTypeOf<{ radius?: number | undefined }>();
+    });
+
+    test("can be called without options", () => {
+        expectTypeOf(scatter).toBeCallableWith();
+    });
+
+    test("returns a Pointer", () => {
+        expectTypeOf(scatter).returns.toEqualTypeOf<Pointer>();
     });
 });

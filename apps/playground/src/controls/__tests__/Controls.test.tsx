@@ -32,6 +32,7 @@ describe("<Controls>", () => {
             "Motion",
             "Shapes",
             "Drift",
+            "Cursor",
             "Look",
             "Rendering",
         ]);

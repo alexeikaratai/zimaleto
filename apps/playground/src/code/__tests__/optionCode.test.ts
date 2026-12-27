@@ -61,9 +61,16 @@ describe("toOptionCodes", () => {
     });
 
     test("lists the options in a fixed order", () => {
-        const codes = toOptionCodes({ ...INITIAL_OPTIONS, seed: 7, isDrifting: true, wind: 20, count: 300 });
+        const codes = toOptionCodes({
+            ...INITIAL_OPTIONS,
+            seed: 7,
+            isScattering: true,
+            isDrifting: true,
+            wind: 20,
+            count: 300,
+        });
 
-        expect(codes.map((code) => code.name)).toStrictEqual(["count", "wind", "ground", "seed"]);
+        expect(codes.map((code) => code.name)).toStrictEqual(["count", "wind", "ground", "pointer", "seed"]);
     });
 });
 
@@ -130,6 +137,25 @@ describe("toOptionCodes for the ground", () => {
     test("writes the drift's changed settings", () => {
         expect(codesFor({ isDrifting: true, driftDepth: 60, driftMelt: 2 })).toStrictEqual({
             ground: "drift({ depth: 60, melt: 2 })",
+        });
+    });
+});
+
+describe("toOptionCodes for the pointer", () => {
+    test("leaves it out while the cursor doesn't stir the snow", () => {
+        expect(codesFor({ scatterRadius: 120 })).toStrictEqual({});
+    });
+
+    test("writes a default scatter as a bare call", () => {
+        expect([codesFor({ isScattering: true }), importsFor({ isScattering: true })]).toStrictEqual([
+            { pointer: "scatter()" },
+            ["scatter"],
+        ]);
+    });
+
+    test("writes the scatter's changed reach", () => {
+        expect(codesFor({ isScattering: true, scatterRadius: 120 })).toStrictEqual({
+            pointer: "scatter({ radius: 120 })",
         });
     });
 });

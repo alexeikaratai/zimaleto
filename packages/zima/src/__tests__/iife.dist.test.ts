@@ -20,7 +20,7 @@ describe("<script> build", () => {
         await expect(runScriptBuild()).resolves.toBeDefined();
     });
 
-    test("puts createSnow, every shape and drift on the Zimaleto global", async () => {
+    test("puts createSnow, every shape, drift and scatter on the Zimaleto global", async () => {
         const { Zimaleto } = await runScriptBuild();
 
         expect(Object.keys(Zimaleto ?? {}).sort()).toStrictEqual([
@@ -32,6 +32,7 @@ describe("<script> build", () => {
             "dot",
             "drift",
             "image",
+            "scatter",
             "star",
             "text",
         ]);
