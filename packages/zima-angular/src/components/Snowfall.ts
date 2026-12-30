@@ -46,7 +46,9 @@ export class Snowfall {
     readonly shapes: OptionInput<"shapes"> = input();
     /** What happens to flakes at the bottom: unset, they come back at the top; `drift()` lets them settle. */
     readonly ground: OptionInput<"ground"> = input();
-    /** What the cursor does to the snow: unset, nothing; `scatter()` pushes flakes aside and knocks settled snow loose. */
+    /**
+     * What the cursor does to the snow: unset, nothing; `scatter()` pushes flakes aside and knocks settled snow loose.
+     */
     readonly pointer: OptionInput<"pointer"> = input();
     /** Bigger flakes fall faster and are more opaque, which gives a sense of depth. Defaults to `true`. */
     readonly parallax: FlagInput = input(undefined, { transform: booleanAttribute });

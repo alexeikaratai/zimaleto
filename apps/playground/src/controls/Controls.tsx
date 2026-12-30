@@ -1,10 +1,10 @@
 import type { ReactElement, RefObject } from "react";
 import type { TargetMode } from "../options";
 import { AmountSection } from "./AmountSection";
+import { CursorSection } from "./CursorSection";
 import { DriftSection } from "./DriftSection";
 import { LookSection } from "./LookSection";
 import { MotionSection } from "./MotionSection";
-import { PointerSection } from "./PointerSection";
 import { PerformanceSection } from "./performance";
 import { RenderingSection } from "./RenderingSection";
 import { ShapesSection } from "./shapes";
@@ -72,7 +72,7 @@ export function Controls({
                 onOptionsChange={onOptionsChange}
                 onRestart={onRestart}
             />
-            <PointerSection
+            <CursorSection
                 options={options}
                 onOptionsChange={onOptionsChange}
             />

@@ -9,7 +9,8 @@ import { drift } from "../drift";
 
 const WIDTH = 200;
 const HEIGHT = 100;
-// Few, fast, same-sized flakes without sway: a drift builds up within a second, and the air above it stays mostly clear.
+// Few, fast, same-sized flakes without sway: a drift builds up within a second, and the air above it stays mostly
+// clear.
 const FAST_SNOW: SnowOptions = {
     count: 40,
     size: 3,

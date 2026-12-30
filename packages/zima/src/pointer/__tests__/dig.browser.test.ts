@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { createFlake } from "../../__tests__/support/flake";
-import { letItCoast, startStirring, stirThrough } from "../../__tests__/support/pointer";
+import { letItCoast, type PointerPosition, startStirring, stirThrough } from "../../__tests__/support/pointer";
 import { drift, GROWTH, type GroundLayer, type SettledSnow } from "../../ground";
 import { normalizeOptions } from "../../options";
 import type { Flake } from "../../physics";
@@ -8,7 +8,7 @@ import type { Flake } from "../../physics";
 const DEPTH = 30;
 // Through the drift 20 px above the bottom, 80 px in one frame. With a reach of 20 px, the cursor digs 8 px around it,
 // so the scoop's floor is 20 - 8 - 1 = 11 px above the bottom.
-const DIG: [number, number][] = [
+const DIG: PointerPosition[] = [
     [60, 80],
     [140, 80],
 ];
@@ -60,6 +60,18 @@ describe("scatter digging into settled snow", () => {
         stirThrough(layer, [], DIG, ground);
 
         expect([pictureAlpha(ground, 100, 25), pictureAlpha(ground, 100, 5)]).toStrictEqual([0, 255]);
+    });
+
+    test("clears snow of a see-through color as fully as opaque snow", () => {
+        const layer = startStirring();
+        const ground = fillDrift();
+        // The drift fills its bands with the snow's color, and the picture keeps it as its fill style.
+        settledSnow(ground)[1].fill(0, 0, DEPTH, "rgba(255, 255, 255, 0.5)");
+
+        stirThrough(layer, [], DIG, ground);
+
+        // 5 px under the cursor, in the round bottom of the scoop.
+        expect(pictureAlpha(ground, 100, 15)).toBe(0);
     });
 
     test("throws the snow it knocks loose up into the air", () => {

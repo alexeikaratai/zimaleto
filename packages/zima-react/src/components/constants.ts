@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 
-/** Stretches the canvas over its box and lets clicks through. A canvas is a replaced element, so inset alone wouldn't. */
+/**
+ * Stretches the canvas over its box and lets clicks through. A canvas is a replaced element, so inset alone wouldn't.
+ */
 export const FILL_LAYOUT: CSSProperties = {
     inset: 0,
     width: "100%",

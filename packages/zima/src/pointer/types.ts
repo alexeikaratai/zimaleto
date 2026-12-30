@@ -12,7 +12,7 @@ export type PointerLayer = {
      * `flakes` and take them out again.
      */
     move(flakes: Flake[], elapsedMs: number, random: Random, ground: GroundLayer | undefined): void;
-    /** Stops following the pointer. */
+    /** Stops following the pointer, and takes the flakes it added out of `flakes`. */
     stop(): void;
 };
 
@@ -25,8 +25,8 @@ export type Pointer = {
 /** Options for `scatter()`. */
 export type ScatterOptions = {
     /**
-     * How far the cursor reaches, in CSS px. Falling flakes within it are pushed aside, and settled snow within 40% of it
-     * is knocked loose.
+     * How far the cursor reaches, in CSS px. Falling flakes within it are pushed aside, and settled snow within 40% of
+     * it is knocked loose.
      * @defaultValue 60
      */
     radius?: number | undefined;

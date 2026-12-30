@@ -5,7 +5,7 @@ import { PanelSection } from "./PanelSection";
 import type { SectionProps } from "./types";
 
 /** What the cursor does to the snow: on or off, and how far it reaches. */
-export function PointerSection({ options, onOptionsChange }: SectionProps): ReactElement {
+export function CursorSection({ options, onOptionsChange }: SectionProps): ReactElement {
     function handleScatteringChange(isScattering: boolean): void {
         onOptionsChange({ isScattering });
     }

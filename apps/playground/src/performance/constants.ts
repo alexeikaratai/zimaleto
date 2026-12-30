@@ -16,7 +16,9 @@ export const CAPACITY_START_COUNT = 250;
 export const CAPACITY_MAX_COUNT = 64_000;
 /** Frames count as dropping below 95% of the display's rate, which a stray slow frame doesn't reach. */
 export const SMOOTH_SHARE = 0.95;
-/** The capacity search stops once the capacity is known to this share of it, or to `CAPACITY_MIN_GAP` when it's tiny. */
+/**
+ * The capacity search stops once the capacity is known to this share of it, or to `CAPACITY_MIN_GAP` when it's tiny.
+ */
 export const CAPACITY_PRECISION = 0.1;
 /** The narrowest the capacity search gets, in flakes. */
 export const CAPACITY_MIN_GAP = 25;

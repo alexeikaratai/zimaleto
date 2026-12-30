@@ -145,7 +145,7 @@ describe("cut", () => {
 
         const bands = scoop(heights, 202, 20, 8);
 
-        expect(bands.every(([column, from, to]) => from === 20 && to === heights[column])).toBe(true);
+        expect([bands.length > 0, bands]).toStrictEqual([true, bands.map(([column]) => [column, 20, heights[column]])]);
     });
 
     test("stops at the ground", () => {

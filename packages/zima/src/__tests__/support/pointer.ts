@@ -5,8 +5,8 @@ import type { Flake } from "../../physics";
 import { type PointerLayer, scatter } from "../../pointer";
 import { addCanvas } from "./dom";
 
-/** One frame at 60 fps, in ms. */
-export const STEP_MS = 16;
+// One frame at 60 fps, in ms.
+const STEP_MS = 16;
 
 /** Where the cursor goes, in client px, which are canvas px for `startStirring()`. */
 export type PointerPosition = [x: number, y: number];

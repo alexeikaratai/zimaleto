@@ -7,7 +7,10 @@ export type Snow = {
     readonly canvas: HTMLCanvasElement;
     /** Resumes the animation after `stop()`. Reduced motion still applies. */
     start(): void;
-    /** Pauses the animation and keeps the last frame on screen. Only `start()` resumes it; showing the tab again doesn't. */
+    /**
+     * Pauses the animation and keeps the last frame on screen. Only `start()` resumes it; showing the tab again
+     * doesn't.
+     */
     stop(): void;
     /** Changes options live, without re-creating anything. A key set to `undefined` goes back to its default. */
     update(options: SnowOptions): void;

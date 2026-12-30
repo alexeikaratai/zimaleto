@@ -20,8 +20,8 @@ export type GroundLayer = {
 };
 
 /**
- * Settled snow as the cursor sees it: its height map, its picture, and how far down the canvas its bottom is, in CSS px.
- * Whatever lowers the heights has to clear the picture above them to match.
+ * Settled snow as the cursor sees it: its height map, its picture, and how far down the canvas its bottom is,
+ * in CSS px. Whatever lowers the heights has to clear the picture above them to match.
  */
 export type SettledSnow = [heights: number[], layer: DriftLayer, bottom: number];
 
@@ -73,5 +73,8 @@ export type DriftLayer = {
     sink(amount: number): number;
 };
 
-/** Reports that a column of the height map grew from one height to another, in CSS px. */
+/**
+ * Reports that a column of the height map went from one height to another, in CSS px: up as snow settles, down as
+ * the cursor scoops it out.
+ */
 export type Growth = (column: number, from: number, to: number) => void;

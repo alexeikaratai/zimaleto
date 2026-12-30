@@ -105,7 +105,10 @@ export const DETAILED_OPTIONS: PlaygroundOptions = {
     color: ["#ffffff", "#cfe8ff"],
 };
 
-/** The panel's slider bounds. A shared link's values have to stay within them too, so a link can't ask for a million flakes. */
+/**
+ * The panel's slider bounds. A shared link's values have to stay within them too, so a link can't ask for a million
+ * flakes.
+ */
 export const OPTION_BOUNDS: Record<BoundedOption, OptionBounds> = {
     count: { min: 0, max: 5000, step: 10 },
     density: { min: 0, max: 5, step: 0.05 },

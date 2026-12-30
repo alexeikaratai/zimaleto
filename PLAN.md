@@ -2,7 +2,7 @@
 
 > Tiny, zero-dependency canvas snowfall. Framework-agnostic TypeScript core + thin framework wrappers (React, Vue and Angular).
 
-Status: **0.4.0 released**, with M9 · Vue since 0.3.0 and M10 · Angular since 0.4.0 (§12); M11 · Cursor is next (§11) · Last updated: 2026-12-27 · Repo: [alexeikaratai/zimaleto](https://github.com/alexeikaratai/zimaleto) · npm: `@zimaleto/*`
+Status: **0.4.0 released**, with M9 · Vue since 0.3.0 and M10 · Angular since 0.4.0 (§12); M11 · Cursor is merged and goes out in 0.5.0 (§11) · Last updated: 2026-12-30 · Repo: [alexeikaratai/zimaleto](https://github.com/alexeikaratai/zimaleto) · npm: `@zimaleto/*`
 
 Working rules and code style: [CLAUDE.md](CLAUDE.md).
 
@@ -333,6 +333,7 @@ type WeightedShape = { shape: Shape; weight: number };
 - **Wind gusts** are a cheap smooth noise: a sum of two sines with incommensurate frequencies.
 - **Resize.** A `ResizeObserver` refreshes on every report, which sets the canvas backing store to CSS size × `min(devicePixelRatio, maxDpr)`. DPR changes (another screen, browser zoom) trigger the same update.
 - **Ground.** The `ground` option's `start(previous)` gives the engine a ground for the snowfall, which keeps what the previous one gathered if it's the same kind. The engine calls it at three points: `fit()` on every refresh, `settle()` after each step, and `draw()` at the start of each frame, behind the flakes. The interface is internal and can change in any release.
+- **Pointer.** The `pointer` option's `start(canvas, settings)` gives the engine a pointer for the snowfall, started anew whenever the options are applied. The engine calls `move()` after each step, before the ground settles the flakes, and `stop()` before the next start and on `destroy()`. The interface is internal and can change in any release (§11).
 - **SSR safety.** Nothing touches `window` or `document` when the module is imported; all DOM access happens inside `createSnow()`.
 
 ---
@@ -511,7 +512,7 @@ Tests live in a `__tests__/` folder in the module they test, one file per topic,
   - It stays still under `static` reduced motion, gives each snowfall its own drift when they share a value, gathers snow without stamps from shapes that aren't ready, copes with a canvas that has no width, and leaves a canvas target clear after `destroy()`.
 - **Cursor** (`pointer/__tests__/`, a `scatter()` started over a canvas at the top left of the viewport, stepped by hand, with `pointermove` events on `window`)
   - Pushing: a flake near the path moves away from it, one on the path goes along with the cursor, one beyond the reach stays put, and the push fades until the flake falls on its own. A jump faster than 8,000 px/s, a pointer that stays still, a ground without settled snow and a stopped pointer push or dig nothing.
-  - Digging into a drift: the path is scooped and the picture above the scoop cleared, the snow knocked loose flies up as one flake per flake's worth of snow, at most 160 at a time, and the cursor doesn't push it back down. Loose snow leaves the snowfall once the ground takes it back or the pointer stops, and loose snow trimmed away elsewhere is forgotten.
+  - Digging into a drift: the path is scooped and the picture above the scoop cleared, also for snow of a see-through color, the snow knocked loose flies up as one flake per flake's worth of snow, at most 160 at a time, and the cursor doesn't push it back down. Loose snow leaves the snowfall once the ground takes it back or the pointer stops, and loose snow trimmed away elsewhere is forgotten.
   - In a snowfall: the cursor pushes the falling snow aside, stops once `update()` takes the pointer away, stops following the pointer on `destroy()`, and stays off under reduced motion unless `reducedMotion` is `"ignore"`.
 - **Shapes and the sprite contract** (pixel checks on sprites rendered at a 40 px radius, not screenshots)
   - Every built-in shape, and each of `crystals(32)`, draws inside 1.25 radii, so the sprite's border stays transparent.
@@ -539,7 +540,7 @@ Core is mocked with `vi.mock` (one shared mock in `__tests__/support/snowMock.ts
   - `className` and `style` pass through, and `ref` reaches the `<canvas>`.
 - **`useSnowfall(ref)`:** works with a canvas the user owns. A `null` ref is a no-op.
 - **SSR:** `renderToString(<Snowfall />)` returns a `<canvas>` and never touches `window`. This lives in the `*.ssr.test.tsx` file.
-- **`isEqual`:** arrays and `{ shape, weight }` entries compare by content, functions by identity, and two `drift()` calls with the same options are equal.
+- **`isEqual`:** arrays and `{ shape, weight }` entries compare by content, functions by identity, and two `drift()` or `scatter()` calls with the same options are equal.
 
 ### `@zimaleto/zima-vue`: happy-dom + Vue Test Utils
 
@@ -550,8 +551,8 @@ The core is mocked with the same stateful mock as in React, except in the SSR te
 - **Prop changes:** only changed props go to `update()`. New but equal arrays and weighted shapes don't call it, a removed prop goes as `undefined`, and `paused` or `fullscreen` alone don't call it. `paused` pauses and resumes the same snowfall.
 - **Canvas:** both layouts, `style` overriding them, `aria-hidden` and turning it off, `class` and other attributes passing through, no options on the element, and the canvas as `$el`.
 - **`useSnowfall()`:** a template ref, an element, a getter, a ref and a reactive object. An empty target does nothing; the snow moves to a new element and stays paused there, and stops when the element goes away or the component unmounts. An array edited in place, in a reactive object or in a prop, reaches `update()`; the core gets a copy of the options; and a new element gets the options that changed with it.
-- **SSR:** `renderToString()` with the real core gives the canvas, also with shapes and a drift made on the server.
-- **`isEqual()`, `changedOptions()` and `snapshot()`:** the React wrapper's cases, and an option set to `undefined` counts as left out. A snapshot copies arrays and plain objects, `drift()` values included, and keeps functions and other objects as they are.
+- **SSR:** `renderToString()` with the real core gives the canvas, also with shapes, a drift and a scatter made on the server.
+- **`isEqual()`, `changedOptions()` and `snapshot()`:** the React wrapper's cases, and an option set to `undefined` counts as left out. A snapshot copies arrays and plain objects, `drift()` and `scatter()` values included, and keeps functions and other objects as they are.
 
 ### `@zimaleto/zima-angular`: happy-dom + TestBed
 
@@ -560,7 +561,7 @@ Analog's Vite plugin compiles the components ahead of time, so signal inputs wor
 - **`connectSnowfall()`:** nothing before the first render; then one snowfall on the host with the latest options and without `paused`, paused from the start when set; a copy for the core; only changed options to `update()`, `undefined` for a removed one, nothing for new but equal arrays, and an array edited in place once it's passed again; `paused` pauses and resumes; the host's destruction destroys it, also before the first render; and every call into the core runs outside Angular's zone.
 - **`<zima-snowfall>`:** the layer's layout, `aria-hidden`, the snow inside it, `fullscreen` as a bare attribute and bound, `class` and a static `style` winning over the layout, every input reaching the core, unset ones left `undefined`, flags from bare attributes and from the string `"false"`, `paused`, and a changed input going to `update()`.
 - **`zimaSnowfall`:** the element it's on, its options, a bare attribute meaning the defaults, `paused` in the options, and changed options going to `update()`.
-- **SSR:** `renderApplication()` with the real core gives the empty layer and leaves the directive's canvas as it is, also with shapes and a drift made on the server.
+- **SSR:** `renderApplication()` with the real core gives the empty layer and leaves the directive's canvas as it is, also with shapes, a drift and a scatter made on the server.
 - **`isEqual()`, `changedOptions()` and `snapshot()`:** the Vue wrapper's cases.
 
 ### Playground: unit tests (happy-dom)
@@ -572,7 +573,7 @@ The whole playground is tested, components included. The numbers of the performa
 - **Measurements** (fake timers): a reading comes after the settle time and the window, and an abort rejects with its reason, also one that came first.
 - **Capacity search** (a simulated device): it measures the display's rate without flakes, finds the capacity to within 10% or 25 flakes, stops at its ceiling, and counts a frame rate under 95% of the display's as dropping.
 - **Baseline:** the capacity at pixel ratios 1 and 2, then 150, 1,000 and 5,000 flakes at ratio 2.
-- **Options:** shapes with a weight of 0 are left out, the generated crystals share their weight, the gallery labels every shape once, the playground's own fields stay out of the snow options, and the drift fields become a `drift()` ground only while it's on.
+- **Options:** shapes with a weight of 0 are left out, the generated crystals share their weight, the gallery labels every shape once, the playground's own fields stay out of the snow options, and the drift and cursor fields become a `drift()` ground and a `scatter()` pointer only while each is on.
 - **Components** (Testing Library): every field reports its value, every section turns its controls into the right option changes, and the sections fold under their titles. The two-thumb range is dragged on a stubbed slider box: a press moves the nearer thumb, the drag keeps that thumb, and when both thumbs meet its direction picks one. `<Snowfall>` and `useSnowfall()` are replaced by fakes that record what they get, since the wrapper has tests of its own and happy-dom has no canvas; the shape gallery draws on a stubbed 2D context.
 - **Code and link:** the code lists only the options that differ from the defaults, in a fixed order, with the imports they use, for each target in React, Vue, Angular and plain JavaScript. A link carries only the changed options and gives back the state it was made from; a value outside the panel's bounds, one that isn't JSON or a target it doesn't know keeps its default, and the good values of a partly broken link still count. Copying reports success, a refusal, and clears its status.
 - **Hooks** (fake timers): the frame meter refreshes its statistics twice a second while active and clears them when it stops; the baseline run reports its progress, ends with the baseline, puts the pixel-ratio limit back, and stops when asked, when the tab is hidden, when the snow is paused, and on unmount.
@@ -909,6 +910,7 @@ The owner asked for snow that scatters under the mouse, like the winter theme of
   - The cursor digs within 40% of its reach and samples its path every half of that, so scoops leave no ridges between them.
   - `cut()` lowers each column the circle overlaps to the circle's lowest point over that column, and a pixel more. The picture is cleared along the exact circle, so it never reaches below a column's height, and the snow that later fills the scoop leaves no gaps. Cutting at the column's center left thin dark slits along the floor of every scoop.
   - The height map can't hold an overhang, so the picture loses everything above the cursor's center within the dig radius, and the round bottom of the scoop below it.
+  - The round bottom is erased with an opaque fill: `destination-out` erases as much as the fill is opaque, and the layer keeps the snow's own color as its fill style, which may be see-through.
 - **Loose snow.**
   - The snow a scoop removes becomes flakes of the smallest size, one per flake's worth (its radius squared times `GROWTH`), so snow is neither made nor lost. Beyond 160 in the air at once, it's lost.
   - Each is thrown up at 90–180 px/s, with 30% of the cursor's velocity and up to 60 px/s sideways.
@@ -962,7 +964,7 @@ useSnowfall(canvas, () => ({ density: 0.5, paused: isPaused.value }));
   - A watcher on the options copies them: arrays and plain objects all the way down, functions such as custom shapes as they are. Copying reads every value, so an array edited in place counts as a change, and the core never holds the caller's arrays. The watcher sends the changed options to `update()` (a removed one as `undefined`) and applies `paused`.
   - A watcher on the target, flushed after rendering, creates the snowfall from the latest copy once the element is there, and destroys it when the target changes or goes and on unmount. Unlike React's hook, it follows a new element without a remount, because a template ref is reactive. It comes second, so when the target and the options change together, the new snowfall gets the new options.
   - The snowfall starts one microtask after mounting, once Vue has filled the template ref.
-- **Server rendering.** `renderToString()` gives the canvas and runs no browser code: the target is empty on the server, so the options are only copied. Nuxt needs nothing special. There's no client boundary as in React Server Components, so the shapes, `drift()`, `text()` and `image()` can be created anywhere.
+- **Server rendering.** `renderToString()` gives the canvas and runs no browser code: the target is empty on the server, so the options are only copied. Nuxt needs nothing special. There's no client boundary as in React Server Components, so the shapes, `drift()`, `scatter()`, `text()` and `image()` can be created anywhere.
 - **Size.** `import { Snowfall }` without the core and Vue measures 647 B, of which copying the options takes 37 B. Its budget is 700 B (§7).
 - **Tests** are in §8.
 - **Example.** `examples/vue`: Vite with `@vitejs/plugin-vue` and one single-file component, `App.vue`, with snow and a drift in the hero and a Stop button. CI builds it. It has no `typecheck` script, because a single-file component's template needs vue-tsc.
