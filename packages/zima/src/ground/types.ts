@@ -64,10 +64,13 @@ export type DriftLayer = {
      * brought it. The edges snap to whole pixels, so bands that meet leave no seam.
      */
     fill(column: number, from: number, to: number, color: string): void;
-    /** Stamps a settled flake as it was drawn, turned and faded, centered `lift` CSS px above the bottom. */
+    /** Stamps a settled flake, turned as it fell but fully opaque, centered `lift` CSS px above the bottom. */
     stamp(sprite: HTMLCanvasElement, flake: Flake, x: number, lift: number): void;
-    /** Moves the picture down by `amount` CSS px of melting, a whole device pixel at a time. */
-    sink(amount: number): void;
+    /**
+     * Moves the picture down by `amount` CSS px of melting, a whole device pixel at a time, and keeps the rest for
+     * later. Returns how far it moved, in CSS px.
+     */
+    sink(amount: number): number;
 };
 
 /** Reports that a column of the height map grew from one height to another, in CSS px. */

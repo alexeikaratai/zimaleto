@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { hasVisiblePixels, opaqueArea, rowOpacity } from "../../__tests__/support/canvas";
+import { buriedGaps, hasVisiblePixels, opaqueArea, rowOpacity } from "../../__tests__/support/canvas";
 import { addCanvas, addContainer } from "../../__tests__/support/dom";
 import { type StartedSnow, startSnow } from "../../__tests__/support/engine";
 import { stubMediaQueries, stubPixelRatio } from "../../__tests__/support/media";
@@ -190,6 +190,18 @@ describe("drift", () => {
         letItSnow(started);
 
         expect(bottomOpacity(started.snow.canvas)).toBeGreaterThan(0.95);
+    });
+
+    test("stays solid while it melts under the snow that keeps falling on it", () => {
+        // Flakes whose shape isn't ready leave no stamps, so the drift is its bands alone: solid up to every column's top.
+        const started = startDriftingSnow({
+            shapes: image("data:image/png;base64,broken"),
+            ground: drift({ depth: 20, melt: 7 }),
+        });
+
+        letItSnow(started);
+
+        expect(buriedGaps(started.snow.canvas)).toBe(0);
     });
 
     test("melts on a canvas with no width without drawing", () => {

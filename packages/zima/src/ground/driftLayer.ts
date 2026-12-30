@@ -47,14 +47,17 @@ export function createDriftLayer(width: number, height: number, pixelRatio: numb
         sink(amount) {
             unsunk += amount * pixelRatio;
             const pixels = Math.floor(unsunk);
+            unsunk -= pixels;
 
+            // drawImage() throws on an empty canvas, which a hidden one has.
             if (pixels > 0 && canvas.width) {
-                unsunk -= pixels;
                 // "copy" replaces the whole picture, so the rows the shift uncovers at the top come out clear.
                 context.globalCompositeOperation = "copy";
                 context.drawImage(canvas, 0, pixels);
                 context.globalCompositeOperation = "source-over";
             }
+
+            return pixels / pixelRatio;
         },
     };
 }
