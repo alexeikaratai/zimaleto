@@ -1,4 +1,5 @@
 import type { Ground } from "../ground";
+import type { Pointer } from "../pointer";
 import type { Shape, WeightedShape } from "../shapes";
 
 /** A fixed value, or a `[min, max]` range from which each flake picks its own random value. */
@@ -74,6 +75,11 @@ export type SnowOptions = {
      * `drift()` lets them settle into a layer of snow that builds up. Only bundles that import a ground pay for it.
      */
     ground?: Ground | undefined;
+    /**
+     * What the cursor does to the snow. Unset, nothing; `scatter()` pushes falling flakes aside and knocks settled
+     * snow loose. Only bundles that import it pay for it.
+     */
+    pointer?: Pointer | undefined;
     /**
      * Bigger flakes fall faster and are more opaque, which gives a sense of depth.
      * @defaultValue true

@@ -80,9 +80,21 @@ function groundCode({ isDrifting, driftDepth, driftMelt }: PlaygroundOptions): O
     return [{ name: "ground", value, imports: ["drift"] }];
 }
 
+function pointerCode({ isScattering, scatterRadius }: PlaygroundOptions): OptionCode[] {
+    if (!isScattering) {
+        return [];
+    }
+
+    const isDefault = scatterRadius === INITIAL_OPTIONS.scatterRadius;
+    const value = isDefault ? "scatter()" : `scatter({ radius: ${scatterRadius} })`;
+
+    return [{ name: "pointer", value, imports: ["scatter"] }];
+}
+
 /**
  * The options that differ from the core's defaults, as code, in a fixed order: the amount, the look and motion, the
- * colors, the shapes, the ground, then drawing and pausing. The playground's own fields become `shapes` and `ground`.
+ * colors, the shapes, the ground, the pointer, then drawing and pausing. The playground's own fields become `shapes`,
+ * `ground` and `pointer`.
  */
 export function toOptionCodes(options: PlaygroundOptions): OptionCode[] {
     return [
@@ -91,6 +103,7 @@ export function toOptionCodes(options: PlaygroundOptions): OptionCode[] {
         ...colorCode(options),
         ...shapesCode(options),
         ...groundCode(options),
+        ...pointerCode(options),
         ...RENDERING_OPTIONS.flatMap((name) => plainCode(options, name)),
     ];
 }

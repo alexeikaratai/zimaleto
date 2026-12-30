@@ -71,10 +71,16 @@
             "limit": "3.4 KB"
         },
         {
+            "name": "import { createSnow, drift, scatter }",
+            "path": "dist/index.js",
+            "import": "{ createSnow, drift, scatter }",
+            "limit": "4.3 KB"
+        },
+        {
             "name": "<script> build with every export",
             "path": "dist/zimaleto.iife.js",
             "rolldown": false,
-            "limit": "4.3 KB"
+            "limit": "5.2 KB"
         }
     ]
 }

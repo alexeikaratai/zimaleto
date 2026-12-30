@@ -28,6 +28,7 @@ export const SNOWFALL_PROPS: SnowfallPropDeclarations = {
     color: null,
     shapes: null,
     ground: null,
+    pointer: null,
     parallax: FLAG,
     fps: null,
     maxDpr: null,

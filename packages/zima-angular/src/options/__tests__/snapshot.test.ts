@@ -1,4 +1,4 @@
-import { drift } from "@zimaleto/zima";
+import { drift, scatter } from "@zimaleto/zima";
 import { describe, expect, test } from "vitest";
 import { blankShape } from "../../__tests__/support/snowMock";
 import { snapshot } from "../snapshot";
@@ -30,6 +30,12 @@ describe("snapshot", () => {
         const ground = drift({ depth: 30 });
 
         expect(snapshot(ground)).toStrictEqual(ground);
+    });
+
+    test("copies a scatter() value into one with the same options and start()", () => {
+        const pointer = scatter({ radius: 80 });
+
+        expect(snapshot(pointer)).toStrictEqual(pointer);
     });
 
     test("keeps objects that aren't plain data as they are", () => {

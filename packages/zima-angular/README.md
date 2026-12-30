@@ -41,6 +41,7 @@ export class Hero {
 - `class` and `style` style the layer, and a static `style` wins over its layout.
 - `paused` freezes the snow and keeps the last frame on screen.
 - `[ground]="ground"`, with `ground = drift()` in the component, lets the snow pile up at the bottom. `drift()` returns plain data, so a new drift passed later keeps the snow that has settled.
+- `[pointer]="pointer"`, with `pointer = scatter()` in the component, lets the cursor stir the snow and, with a drift, knock it loose.
 - A changed input goes to the running snowfall, which is never re-created. Arrays and weighted shapes compare by value, but functions compare by identity, so define custom shapes once. Angular sees a new array, not one edited in place, so pass a new one, as with signals.
 
 ## `zimaSnowfall`
@@ -106,7 +107,7 @@ export class Snow {
 ## Zone.js, zoneless and server rendering
 
 - Both work with zone.js and in zoneless apps. Every call into the core runs outside Angular's zone, so the frame loop doesn't trigger change detection.
-- On the server, `<zima-snowfall>` renders an empty layer and the directive leaves its element as it is; the snow starts in the browser after the first render. The shapes, `drift()`, `text()` and `image()` are safe to call on the server too.
+- On the server, `<zima-snowfall>` renders an empty layer and the directive leaves its element as it is; the snow starts in the browser after the first render. The shapes, `drift()`, `scatter()`, `text()` and `image()` are safe to call on the server too.
 
 ## Testing your app
 

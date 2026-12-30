@@ -1,5 +1,5 @@
 import { Component } from "@angular/core";
-import { crystals, drift, image, text } from "@zimaleto/zima";
+import { crystals, drift, image, scatter, text } from "@zimaleto/zima";
 import { describe, expect, test } from "vitest";
 import { renderOnServer } from "../../__tests__/support/renderOnServer";
 import { Snowfall } from "../Snowfall";
@@ -14,11 +14,12 @@ class App {}
 @Component({
     selector: "zima-test-app",
     imports: [Snowfall],
-    template: '<zima-snowfall [shapes]="shapes" [ground]="ground" />',
+    template: '<zima-snowfall [shapes]="shapes" [ground]="ground" [pointer]="pointer" />',
 })
 class ServerMadeShapesApp {
     readonly shapes = [text("❄"), image("/snowflake.png"), ...crystals(3)];
     readonly ground = drift();
+    readonly pointer = scatter();
 }
 
 describe("<zima-snowfall> on the server", () => {
@@ -30,7 +31,7 @@ describe("<zima-snowfall> on the server", () => {
         );
     });
 
-    test("takes shapes and a drift made on the server", async () => {
+    test("takes shapes, a drift and a scatter made on the server", async () => {
         const html = await renderOnServer(ServerMadeShapesApp, "zima-test-app", "zima-snowfall");
 
         expect(html).toMatch(/^<zima-snowfall /);

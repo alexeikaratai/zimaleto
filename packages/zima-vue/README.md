@@ -34,6 +34,7 @@ import { crystal, Snowfall } from "@zimaleto/zima-vue";
 - Props are every [core option](https://github.com/alexeikaratai/zimaleto/tree/main/packages/zima#options), plus `paused` and `fullscreen`, in camelCase or kebab-case (`:pause-when-hidden="false"`). Other attributes, such as `class`, `style` and `data-*`, go to the `<canvas>`, which is also the component's `$el`.
 - `paused` freezes the snow and keeps the last frame on screen.
 - `:ground="drift()"` lets the snow pile up at the bottom. `drift()` returns plain data, so calling it in the template doesn't reset the drift.
+- `:pointer="scatter()"` lets the cursor stir the snow and, with a drift, knock it loose. `scatter()` returns plain data too, so it's safe in the template.
 - A prop change goes to the running snowfall, which is never re-created. Arrays and weighted shapes compare by value, but functions compare by identity, so define custom shapes once, outside the template.
 
 ## `useSnowfall()`
@@ -91,7 +92,7 @@ const isPaused = ref(false);
 
 ## Nuxt and server rendering
 
-On the server, `<Snowfall>` renders an empty `<canvas>` and touches no browser API; the snow starts in the browser. The shapes, `drift()`, `text()` and `image()` are safe to call on the server too: `image()` loads its picture only when a snowfall needs it.
+On the server, `<Snowfall>` renders an empty `<canvas>` and touches no browser API; the snow starts in the browser. The shapes, `drift()`, `scatter()`, `text()` and `image()` are safe to call on the server too: `image()` loads its picture only when a snowfall needs it.
 
 ## Testing your app
 

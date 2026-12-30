@@ -41,6 +41,8 @@ export const OPTION_SCHEMAS: OptionSchemas = {
     isDrifting: z.boolean(),
     driftDepth: bounded(OPTION_BOUNDS.driftDepth),
     driftMelt: bounded(OPTION_BOUNDS.driftMelt),
+    isScattering: z.boolean(),
+    scatterRadius: bounded(OPTION_BOUNDS.scatterRadius),
     count: bounded(OPTION_BOUNDS.count).check(z.int()),
     density: bounded(OPTION_BOUNDS.density),
     size: boundedRange(OPTION_BOUNDS.size),

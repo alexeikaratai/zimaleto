@@ -7,6 +7,10 @@ describe("package entry", () => {
         expect(react.drift).toBe(core.drift);
     });
 
+    test("re-exports scatter(), so users need only this package", () => {
+        expect(react.scatter).toBe(core.scatter);
+    });
+
     test("re-exports the core shapes, so users need only this package", () => {
         const shapes = [
             react.dot,

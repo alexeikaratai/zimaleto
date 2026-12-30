@@ -1,4 +1,4 @@
-import { drift } from "@zimaleto/zima";
+import { drift, scatter } from "@zimaleto/zima";
 import { describe, expect, test } from "vitest";
 import { blankShape } from "../../__tests__/support/snowMock";
 import { isEqual } from "../isEqual";
@@ -26,6 +26,14 @@ describe("isEqual", () => {
 
     test("tells drifts of different depths apart", () => {
         expect(isEqual(drift({ depth: 30 }), drift({ depth: 40 }))).toBe(false);
+    });
+
+    test("treats two scatter() calls with the same options as equal", () => {
+        expect(isEqual(scatter({ radius: 80 }), scatter({ radius: 80 }))).toBe(true);
+    });
+
+    test("tells scatters of different radii apart", () => {
+        expect(isEqual(scatter({ radius: 80 }), scatter({ radius: 120 }))).toBe(false);
     });
 
     test("compares functions by identity", () => {

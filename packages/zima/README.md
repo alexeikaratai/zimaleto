@@ -60,6 +60,7 @@ Every option is optional, and `snow.update()` takes the same ones. A key set to 
 | `color` | `"#fff"` | One CSS color, or a list to pick from. |
 | `shapes` | `[dot]` | Shapes to pick from, optionally weighted. |
 | `ground` | — | What happens at the bottom: `drift()` lets the snow pile up. Unset, flakes fall out of view and come back at the top. |
+| `pointer` | — | What the cursor does: `scatter()` pushes falling flakes aside and knocks a drift's snow loose. Unset, the snow ignores the cursor. |
 | `parallax` | `true` | Bigger flakes fall faster and look closer. |
 | `fps` | `100` | Frame-rate cap. The default draws every frame on displays up to 100 Hz and skips frames on faster ones (60 fps at 120 Hz), which roughly halves the work there. `Infinity` draws every frame. |
 | `maxDpr` | `2` | Upper limit on the pixel ratio, to spare dense screens. |
@@ -117,6 +118,25 @@ Flakes that reach the bottom of the canvas settle there, and a drift of snow bui
 - The drift is snow-white in the first of your colors, with the flakes that landed on top in their own colors and shapes.
 - It starts empty, keeps its place when the canvas resizes, freezes with `stop()` and goes with `destroy()`. A new `drift()` passed to `update()` keeps the snow that has settled, and `ground: undefined` clears it.
 - `drift()` returns plain data, so one value can serve several snowfalls, each with a drift of its own. Only bundles that import it pay for it, about 0.9 KB.
+
+## Cursor
+
+```ts
+import { createSnow, drift, scatter } from "@zimaleto/zima";
+
+createSnow({ ground: drift(), pointer: scatter({ radius: 60 }) });
+```
+
+The cursor stirs the snow as it moves: falling flakes near its path are pushed aside and carried along a little, and a drift it sweeps through is scooped out, its snow thrown up to settle again further on.
+
+| Option | Default | Meaning |
+|---|---|---|
+| `radius` | `60` | How far the cursor reaches, in CSS px. Falling flakes within it are pushed aside, and settled snow within 40% of it is knocked loose. |
+
+- It follows pointer moves on the whole window, so the canvas still lets clicks through and the page under the snow works as before.
+- The snow it knocks loose isn't lost: it lands again further on, and the drift gets it back.
+- It stays off while the OS asks for reduced motion, unless `reducedMotion` is `"ignore"`.
+- `scatter()` returns plain data, like `drift()`. Only bundles that import it pay for it, about 0.9 KB.
 
 ## Accessibility
 

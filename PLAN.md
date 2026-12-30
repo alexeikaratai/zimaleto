@@ -2,7 +2,7 @@
 
 > Tiny, zero-dependency canvas snowfall. Framework-agnostic TypeScript core + thin framework wrappers (React, Vue and Angular).
 
-Status: **0.4.0 released**, with M9 · Vue since 0.3.0 and M10 · Angular since 0.4.0 (§12) · Last updated: 2026-12-24 · Repo: [alexeikaratai/zimaleto](https://github.com/alexeikaratai/zimaleto) · npm: `@zimaleto/*`
+Status: **0.4.0 released**, with M9 · Vue since 0.3.0 and M10 · Angular since 0.4.0 (§12); M11 · Cursor is next (§11) · Last updated: 2026-12-27 · Repo: [alexeikaratai/zimaleto](https://github.com/alexeikaratai/zimaleto) · npm: `@zimaleto/*`
 
 Working rules and code style: [CLAUDE.md](CLAUDE.md).
 
@@ -18,7 +18,7 @@ Working rules and code style: [CLAUDE.md](CLAUDE.md).
 
 ### Backlog
 
-Snow piling up on page elements (M8 covers the bottom of the canvas), mouse/scroll interaction, a WebGL renderer, rendering in a worker via OffscreenCanvas, a `<zimaleto-snow>` web component, and effects beyond snow (§13).
+Snow piling up on page elements (M12; M8 covers the bottom of the canvas), scroll interaction (M11 covers the mouse), a WebGL renderer, rendering in a worker via OffscreenCanvas, a `<zimaleto-snow>` web component, and effects beyond snow (§13).
 
 ---
 
@@ -96,6 +96,10 @@ zimaleto/
 │  │  │  │  ├─ heightMap.ts    # pure: settling, the angle of repose, shelter, melting, resampling
 │  │  │  │  ├─ driftLayer.ts   # the cached canvas layer: snow bands, stamps, sinking
 │  │  │  │  ├─ types.ts        # Ground, the internal GroundLayer the engine calls, DriftOptions, the layer
+│  │  │  │  └─ __tests__/
+│  │  │  ├─ pointer/           # what the cursor does: scatter() (M11)
+│  │  │  │  ├─ scatter.ts      # the public factory: pushing falling flakes, scooping settled snow, the loose snow
+│  │  │  │  ├─ types.ts        # Pointer, the internal PointerLayer the engine calls, ScatterOptions
 │  │  │  │  └─ __tests__/
 │  │  │  ├─ options/
 │  │  │  │  ├─ settings.ts     # defaults, normalization, reduced motion, flake count
@@ -289,6 +293,7 @@ type Snow = {
 | `color` | `string \| string[]` | `"#fff"` | One color, or a list from which each flake picks one at random. |
 | `shapes` | `Shape \| Array<Shape \| WeightedShape>` | `[dot]` | Shape variants, optionally weighted. |
 | `ground` | `Ground` | — | What happens at the bottom of the canvas. Unset, flakes fall out of view and respawn at the top; `drift()` lets them settle into a drift (M8, §11). |
+| `pointer` | `Pointer` | — | What the cursor does to the snow. Unset, nothing; `scatter()` pushes falling flakes aside and knocks settled snow loose (M11, §11). |
 | `parallax` | `boolean` | `true` | Bigger flakes fall faster and are more opaque, which gives a sense of depth. |
 | `fps` | `number` | `100` | Frame-rate cap. The cap allows 10% slack, so 30 fps on a 60 Hz display draws every other frame. The default draws every frame on displays up to 100 Hz and skips frames on faster ones: 60 fps at 120 Hz, 72 fps at 144 Hz. `Infinity` draws every frame. |
 | `maxDpr` | `number` | `2` | Upper limit on devicePixelRatio, to protect performance. |
@@ -368,12 +373,13 @@ The Vue wrapper (M9) follows the same rules; how it differs is in §12.
 - **Package metadata.** Each package has its own `README.md` and a copy of `LICENSE`, because npm packs only what's inside the package folder. `repository` (with `directory`), `homepage` and `bugs` point to the GitHub repo; npm rejects provenance when `repository.url` doesn't match the repo that publishes.
 - **Core also ships `dist/zimaleto.iife.js`** for `<script>` and CDN use (unpkg, jsDelivr), exposing `window.Zimaleto`. The `unpkg` and `jsdelivr` fields in `package.json` point to it. tsdown builds it from the same entry as a second config, minified and without `Symbol.toStringTag`, and size-limit measures the file as it is (`rolldown: false`).
 - **Size budgets** (size-limit, enforced in CI). A budget is never raised without the owner's approval.
-  - `@zimaleto/zima`, `import { createSnow }` (includes the default `dot`): ≤ 2.55 KB brotli (raised from 2 KB in M2 and 2.5 KB in M8, see §10). It measures 2,513 B as of 2026-12-09: 2,510 B after M8, where the ground hook took 37 B, and 3 B for the ES2020 target (§4), which has no `Array.prototype.at()`. The module layout and bundler updates move it by a few bytes either way.
-  - `@zimaleto/zima`, `import { createSnow, drift }`: ≤ 3.4 KB brotli. It measures 3,358 B as of 2026-12-09 (3,347 B after M8), so the drift costs 845 B where it's imported.
-  - `@zimaleto/zima`, `<script>` build with every export: ≤ 4.3 KB brotli (raised from 3 KB in M7 and 3.5 KB in M8, see §10). It measures 4,259 B as of 2026-12-09 (4,266 B after M8).
-  - `@zimaleto/zima-react`, `import { Snowfall }` excluding core and React: ≤ 650 B brotli (raised from 500 B in M3, see §10). It measures 622 B as of 2026-12-09: 604 B after M8, 630 B once the module layout moved the prop splitting into `splitProps()`, and 8 B less since `splitProps()` tells option names by their `true` value instead of calling `Object.hasOwn()`, which the ES2020 target lacks (§4).
+  - `@zimaleto/zima`, `import { createSnow }` (includes the default `dot`): ≤ 2.55 KB brotli (raised from 2 KB in M2 and 2.5 KB in M8, see §10). It measures 2,513 B as of 2026-12-09: 2,510 B after M8, where the ground hook took 37 B, and 3 B for the ES2020 target (§4), which has no `Array.prototype.at()`. The module layout and bundler updates move it by a few bytes either way. M11's pointer hook takes 33 B more, to 2,546 B.
+  - `@zimaleto/zima`, `import { createSnow, drift }`: ≤ 3.4 KB brotli. It measured 3,358 B on 2026-12-09 (3,347 B after M8), so the drift costs 845 B where it's imported. Solid stamps took it to 3,346 B, and M11 to 3,392 B: the pointer hook and the drift's `settled()`.
+  - `@zimaleto/zima`, `import { createSnow, drift, scatter }`: ≤ 4.3 KB brotli, set in M11 by the owner. It measures 4,255 B, so the cursor costs 863 B where it's imported.
+  - `@zimaleto/zima`, `<script>` build with every export: ≤ 5.2 KB brotli (raised from 3 KB in M7, 3.5 KB in M8 and 4.3 KB in M11, see §10). It measures 5,163 B after M11 (4,259 B on 2026-12-09, 4,266 B after M8).
+  - `@zimaleto/zima-react`, `import { Snowfall }` excluding core and React: ≤ 650 B brotli (raised from 500 B in M3, see §10). It measures 622 B as of 2026-12-09: 604 B after M8, 630 B once the module layout moved the prop splitting into `splitProps()`, and 8 B less since `splitProps()` tells option names by their `true` value instead of calling `Object.hasOwn()`, which the ES2020 target lacks (§4). Re-exporting `scatter` in M11 adds 4 B, to 626 B.
   - `@zimaleto/zima-vue`, `import { Snowfall }` excluding core and Vue: ≤ 700 B brotli (raised from 650 B in M9, see §10). It measures 647 B (M9).
-  - `@zimaleto/zima-angular`, `import { Snowfall }` from the FESM excluding core and `@angular/core`: ≤ 1.7 KB brotli, set in M10 by the owner. It measures 1,631 B with Angular's development metadata, which an app's production build drops: there the component is 1,095 B and the directive 675 B (§12).
+  - `@zimaleto/zima-angular`, `import { Snowfall }` from the FESM excluding core and `@angular/core`: ≤ 1.7 KB brotli, set in M10 by the owner. It measures 1,631 B with Angular's development metadata, which an app's production build drops: there the component is 1,095 B and the directive 675 B (§12). The `pointer` input took it to 1,660 B in M11.
 - **Versioning.** Changesets in **fixed** mode for the `@zimaleto/zima*` packages while on 0.x (the private playground stays out). One version for all packages is simpler for users.
 - **Publishing.** Four jobs at the end of the CI workflow on `main` release the packages, after the tests and beside the demo's deploy. They're split so that no job holds both a token that writes to GitHub and the OIDC token that stages on npm, and only the stage job builds anything:
   1. **Release plan** runs `scripts/release-plan.sh`. With changesets pending, the mode is `version`. Without changesets, a version that has no git tag yet means `stage`. Otherwise the mode is `none`, as it is for the unreleased `0.0.0`. The tag marks a staged version, because npm doesn't list it until it's approved, so the registry can't tell.
@@ -468,8 +474,9 @@ Tests live in a `__tests__/` folder in the module they test, one file per topic,
   - Values fall in [0, 1).
 - **Shapes:** with a fixed seed, weighted selection follows the weights.
 - **`crystals()`:** it returns `count` shapes, the same array for the same arguments and other shapes for another seed, and a count outside 1–32 or not whole is rounded and clamped. Seeds with the same whole part share an array. Its designs are the same for the same seed, differ for another one, stay within their ranges, and vary the branch pairs and the ring around the center.
-- **Height map:** a flake settles where it's drawn and reports each band it adds; it slides down from a peak; bigger flakes bring more snow; neighbors stay within the angle of repose; no column passes the depth; the part of a flake beside the canvas is ignored; shelter stays within 45–100% and changes slowly; melting lowers every column down to zero; resampling keeps the profile both ways, cuts to a smaller depth, and copes with a map that had no width.
+- **Height map:** a flake settles where it's drawn and reports each band it adds; it slides down from a peak; bigger flakes bring more snow; neighbors stay within the angle of repose; no column passes the depth; the part of a flake beside the canvas is ignored; shelter stays within 45–100% and changes slowly; melting lowers every column down to zero; resampling keeps the profile both ways, cuts to a smaller depth, and copes with a map that had no width. Cutting scoops each column down to the circle's lowest point over it and a pixel deeper, leaves a column the circle only touches or that is already lower, reports each column it lowered, stops at the ground, and ignores the part of the circle beside the canvas.
 - **`drift()`:** the defaults, invalid depth and melt normalized, equal plain data for equal options, and no DOM needed to call it.
+- **`scatter()`:** the default radius, an invalid radius normalized, equal plain data for equal options, and no DOM needed to call it.
 - **Entry:** importing `src/index.ts` in Node, with no `window` or `document`, doesn't throw.
 
 ### `@zimaleto/zima`: browser tests (Chromium)
@@ -502,6 +509,10 @@ Tests live in a `__tests__/` folder in the module they test, one file per topic,
   - It doesn't grow while stopped, disappears with `update({ ground: undefined })`, keeps its snow when a new `drift()` changes the depth, and is cut down to a smaller one.
   - It melts away once the snow stops, stays at the bottom when the canvas grows taller, stretches with a wider one, and is redrawn at a new pixel ratio.
   - It stays still under `static` reduced motion, gives each snowfall its own drift when they share a value, gathers snow without stamps from shapes that aren't ready, copes with a canvas that has no width, and leaves a canvas target clear after `destroy()`.
+- **Cursor** (`pointer/__tests__/`, a `scatter()` started over a canvas at the top left of the viewport, stepped by hand, with `pointermove` events on `window`)
+  - Pushing: a flake near the path moves away from it, one on the path goes along with the cursor, one beyond the reach stays put, and the push fades until the flake falls on its own. A jump faster than 8,000 px/s, a pointer that stays still, a ground without settled snow and a stopped pointer push or dig nothing.
+  - Digging into a drift: the path is scooped and the picture above the scoop cleared, the snow knocked loose flies up as one flake per flake's worth of snow, at most 160 at a time, and the cursor doesn't push it back down. Loose snow leaves the snowfall once the ground takes it back or the pointer stops, and loose snow trimmed away elsewhere is forgotten.
+  - In a snowfall: the cursor pushes the falling snow aside, stops once `update()` takes the pointer away, stops following the pointer on `destroy()`, and stays off under reduced motion unless `reducedMotion` is `"ignore"`.
 - **Shapes and the sprite contract** (pixel checks on sprites rendered at a 40 px radius, not screenshots)
   - Every built-in shape, and each of `crystals(32)`, draws inside 1.25 radii, so the sprite's border stays transparent.
   - Each built-in shape covers its expected share of its circle, worked out from the geometry where it's simple, and the generated crystals are neither wisps nor blobs.
@@ -568,7 +579,7 @@ The whole playground is tested, components included. The numbers of the performa
 
 ### Build checks (`*.dist.test.ts`)
 
-- **Core:** running `dist/zimaleto.iife.js` in a bare `node:vm` context doesn't touch the DOM, and it puts `createSnow`, every shape and `drift` on `Zimaleto`.
+- **Core:** running `dist/zimaleto.iife.js` in a bare `node:vm` context doesn't touch the DOM, and it puts `createSnow`, every shape, `drift` and `scatter` on `Zimaleto`.
 - **React (M3):** the built entry file starts with `"use client"`.
 - **Every package (0.3.1):** each built file parses as ES2020 with acorn: the ESM entry as a module, the core's `<script>` build as a script. The Angular wrapper ships ES2022 and has no such check.
 - **Angular (M10):** the FESM declares the component and the directive with partial declarations for the app's linker, and holds no fully compiled definitions, which would tie the build to one Angular version.
@@ -579,6 +590,7 @@ The whole playground is tested, components included. The numbers of the performa
 - Custom functions that match `Shape` are accepted.
 - `crystals()` takes a count and an optional seed and returns a read-only array, which `shapes` accepts as it is or spread among other shapes.
 - `ground` accepts `drift()` and rejects plain options; `drift()` takes optional `depth` and `melt` and returns a `Ground`.
+- `pointer` accepts `scatter()` and rejects plain options; `scatter()` takes an optional `radius` and returns a `Pointer`.
 - `color` accepts a string and a string array.
 - `<Snowfall>` props are core options plus `fullscreen`, `paused` and canvas attributes. Unknown props, `width`, `height` and `children` are type errors, and `color` accepts a list.
 - The Vue `<Snowfall>`'s `$props` follow `SnowfallProps` and reject an option of the wrong type. `useSnowfall()` takes a template ref, a getter or an element, and options as an object, a ref or a getter.
@@ -642,8 +654,9 @@ The test rules are in CLAUDE.md: a failing test before every fix, no wall-clock 
 - **Playground rework (after M8, no release).** The panel's sections fold, each range is one slider with two thumbs, and on/off fields are switches. Below the snow, the playground shows the code for the current setup and copies it or a share link, whose values pass zod schemas (§10). Merged on 2026-11-30.
 - **M9 · Vue.** `@zimaleto/zima-vue`: `<Snowfall>` and `useSnowfall()` in plain TypeScript, so the package stays on TypeScript 7; a Vue example, and a Vue tab in the playground's code view (§12).
 - **M10 · Angular.** `@zimaleto/zima-angular`: `<zima-snowfall>` and a directive for your own canvas, built with the Angular CLI's library builder on TypeScript 6 after a spike; an Angular example, and an Angular tab in the playground's code view (§12).
+- **M11 · Cursor.** The `pointer` option and `scatter({ radius })`: the cursor pushes falling flakes aside and knocks a drift's snow loose, which flies up and settles again further on (§11). A Cursor section in the playground, and the vanilla example stirs its hero. `import { createSnow }` grows by 33 B to 2,546 B, `import { createSnow, drift, scatter }` measures 4,255 B under a new 4.3 KB budget, and the script build 5,163 B under 5.2 KB.
 - **Later.**
-  - A docs site, and the backlog (§1).
+  - Snow caps on page elements (M12), a docs site, and the backlog (§1).
 
 ---
 
@@ -707,6 +720,8 @@ Decided on 2026-11-07 unless a row gives another date.
 | Angular build (2026-12-13) | `@angular/build:library` instead of ng-packagr, which npm marks as deprecated in its favor. The library builder takes the entry points from `exports`, so the package keeps `exports` pointing to its source like the other packages, and it runs through the Angular CLI with an `angular.json` in the package. |
 | Angular install scripts (2026-12-13) | The owner approved `allowBuilds` with `esbuild`, `@parcel/watcher`, `lmdb` and `msgpackr-extract` set to `false`: the build, the tests and the example work without their scripts. |
 | Angular budget (2026-12-13) | size-limit measures the FESM, which keeps Angular's development metadata, so the budget is 1.7 KB for 1,631 B. An app's production build makes it about 1.1 KB, which the READMEs give. |
+| Cursor (2026-12-26) | The owner asked for snow that the mouse scatters. `scatter()` is an opt-in value like `drift()`: the cursor pushes falling flakes aside and knocks settled snow loose. M11 covers the cursor; snow caps on page elements come later (M12). |
+| Cursor budgets (2026-12-27) | Set after the prototype, as the owner asked, by only what it needs. `import { createSnow }` and `import { createSnow, drift }` keep 2.55 KB and 3.4 KB. `import { createSnow, drift, scatter }` gets an entry of 4.3 KB for 4,255 B, and the script build goes from 4.3 KB to 5.2 KB for 5,163 B. |
 
 ---
 
@@ -872,6 +887,38 @@ createSnow({ ground: drift({ depth: 40 }) });
   - **How fast it builds.** A flake brings twice its radius squared in column-px. Measured over a 1440 × 900 page with the default snowfall, the lowest 15 px fill within a minute and the drift is close to its mounds' full height after 75 s.
   - **Size.** The hook took 37 B of `import { createSnow }`, which measures 2,510 B. The drift itself is 837 B, above the 0.5–0.7 KB estimate: object properties don't minify, so the height map became a plain array and the layer a closure, which won back about 90 B.
   - **The interface.** The engine passes the whole settings to `fit()`, which is shorter than passing the largest radius and the first color, so the internal `GroundLayer` type mentions `Settings`.
+
+### M11 · Cursor
+
+The owner asked for snow that scatters under the mouse, like the winter theme of the Claude app (2026-12-26). It builds on the drift: the cursor pushes falling flakes aside and knocks settled snow loose, which flies up and settles again further on.
+
+- **API.** `pointer: scatter({ radius })`, an opt-in value like `drift()`: plain data (`radius`, 60 CSS px by default, and a shared `start`), so equal options compare equal in the wrappers. Unset, the cursor does nothing. `Pointer` is exported as a type only, and `PointerLayer`, which the engine calls, is internal.
+- **Lifecycle.**
+  - The engine stops the pointer and starts it again whenever it applies options, as it does for the ground: after `update()`, and when reduced motion turns on or off. `destroy()` stops it.
+  - `start()` returns nothing while the visitor asks for reduced motion, unless `reducedMotion` is `"ignore"`.
+  - Stopping removes the listener and takes the loose snow out of the air, which would otherwise stay as flakes beyond the snowfall's count.
+- **Input.**
+  - One passive `pointermove` listener on `window`, so the canvas keeps `pointer-events: none` and the page under it works as before.
+  - Each frame turns the move since the last frame into one segment in canvas px, measured with `getBoundingClientRect()`.
+  - A segment faster than 8,000 px/s isn't a sweep: the pointer left the page and came back elsewhere.
+- **Pushing falling flakes.**
+  - A flake within `radius` of the segment gets a velocity away from the path, stronger the faster the cursor, plus 30% of the cursor's own velocity. Its share runs from all of it on the path to none at the edge of the reach.
+  - The velocity fades to about a third in 0.4 s, and a flake slower than 4 px/s is left to fall on its own.
+- **Digging into settled snow.**
+  - `GroundLayer` gets an optional `settled()`, which the drift implements: its height map, its layer and the canvas height, as a tuple because property names don't minify.
+  - The cursor digs within 40% of its reach and samples its path every half of that, so scoops leave no ridges between them.
+  - `cut()` lowers each column the circle overlaps to the circle's lowest point over that column, and a pixel more. The picture is cleared along the exact circle, so it never reaches below a column's height, and the snow that later fills the scoop leaves no gaps. Cutting at the column's center left thin dark slits along the floor of every scoop.
+  - The height map can't hold an overhang, so the picture loses everything above the cursor's center within the dig radius, and the round bottom of the scoop below it.
+- **Loose snow.**
+  - The snow a scoop removes becomes flakes of the smallest size, one per flake's worth (its radius squared times `GROWTH`), so snow is neither made nor lost. Beyond 160 in the air at once, it's lost.
+  - Each is thrown up at 90–180 px/s, with 30% of the cursor's velocity and up to 60 px/s sideways.
+  - They join the snowfall's flakes, so the engine moves, draws and settles them like any other. The pointer runs after the step and before the ground, and takes out a loose flake once the ground has sent it back to the top, which is how it knows the flake settled.
+  - The cursor doesn't push loose snow, which it would otherwise throw straight back down.
+- **Size.** The hook in the engine costs every bundle 33 B, and the cursor 863 B where it's imported, under its own size-limit entry. The owner set the budgets after the prototype (§7, §10).
+- **Code.** A new `pointer/` module in the core (§3), with CLAUDE.md's module list updated to match. The cut lives with the height map in `ground/`.
+- **Tests** are in §8: `cut()` and `scatter()` in Node, the pointer in Chromium stepped by hand, the type tests, the wrappers' re-exports and comparisons, and the script build's exports.
+- **Playground and docs.** A Cursor section in the playground: on or off, and the reach. The code view writes `pointer: scatter()`. The READMEs explain `pointer` and `scatter()`, and the vanilla example lets the cursor stir the snow in its hero. A `minor` changeset.
+- **Later.** Snow caps on page elements (M12): snow that settles on the top edges of chosen elements, which the cursor can then knock off.
 
 ---
 

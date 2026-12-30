@@ -1,6 +1,6 @@
 import { Component, signal, type Type } from "@angular/core";
 import { type ComponentFixture, TestBed } from "@angular/core/testing";
-import type { Ground } from "@zimaleto/zima";
+import type { Ground, Pointer } from "@zimaleto/zima";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { blankShape, core, liveSnow } from "../../__tests__/support/snowMock";
 import { Snowfall } from "../Snowfall";
@@ -11,8 +11,9 @@ vi.mock("@zimaleto/zima", async () => {
     return { createSnow: mockedCore.createSnow };
 });
 
-// With the core mocked, only the ground's identity matters.
+// With the core mocked, only the identity of the ground and the pointer matters.
 const GROUND: Ground = { start: vi.fn<Ground["start"]>() };
+const POINTER: Pointer = { start: vi.fn<Pointer["start"]>() };
 
 @Component({ selector: "zima-test-plain", imports: [Snowfall], template: "<zima-snowfall />" })
 class PlainHost {}
@@ -59,6 +60,7 @@ class StyledHost {}
             [color]="['#fff', '#def']"
             [shapes]="shapes"
             [ground]="ground"
+            [pointer]="pointer"
             [parallax]="false"
             [fps]="30"
             [maxDpr]="1"
@@ -72,6 +74,7 @@ class StyledHost {}
 class EveryInputHost {
     readonly shapes = [blankShape];
     readonly ground = GROUND;
+    readonly pointer = POINTER;
 }
 
 afterEach(() => {
@@ -163,6 +166,7 @@ describe("<zima-snowfall>", () => {
             color: ["#fff", "#def"],
             shapes: [blankShape],
             ground: GROUND,
+            pointer: POINTER,
             parallax: false,
             fps: 30,
             maxDpr: 1,

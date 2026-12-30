@@ -17,6 +17,7 @@ export const OPTION_NAMES: NamedValues = {
     color: true,
     shapes: true,
     ground: true,
+    pointer: true,
     parallax: true,
     fps: true,
     maxDpr: true,

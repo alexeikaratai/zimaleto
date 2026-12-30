@@ -15,7 +15,15 @@ export type GroundLayer = {
     settle(flakes: Flake[], elapsedMs: number, random: Random, spriteOf: FlakeSprite): void;
     /** Draws the ground behind the falling flakes, on a context without a transform. */
     draw(context: CanvasRenderingContext2D): void;
+    /** The snow that has settled, for the cursor to dig into. A ground that keeps no snow leaves it out. */
+    settled?(): SettledSnow;
 };
+
+/**
+ * Settled snow as the cursor sees it: its height map, its picture, and how far down the canvas its bottom is, in CSS px.
+ * Whatever lowers the heights has to clear the picture above them to match.
+ */
+export type SettledSnow = [heights: number[], layer: DriftLayer, bottom: number];
 
 /**
  * What happens to flakes at the bottom of the canvas, such as `drift()`. Its contents are internal and can change in

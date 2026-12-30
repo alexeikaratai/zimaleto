@@ -48,6 +48,8 @@ export const INITIAL_OPTIONS: PlaygroundOptions = {
     isDrifting: false,
     driftDepth: 40,
     driftMelt: 0,
+    isScattering: false,
+    scatterRadius: 60,
     count: 150,
     density: undefined,
     size: [2, 5],
@@ -116,6 +118,7 @@ export const OPTION_BOUNDS: Record<BoundedOption, OptionBounds> = {
     opacity: { min: 0, max: 1, step: 0.05 },
     driftDepth: { min: 10, max: 120, step: 5 },
     driftMelt: { min: 0, max: 10, step: 0.5 },
+    scatterRadius: { min: 10, max: 200, step: 5 },
     shapeWeight: { min: 0, max: 5, step: 0.5 },
     crystalCount: { min: 1, max: 32, step: 1 },
 };
