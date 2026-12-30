@@ -1,5 +1,15 @@
 # @zimaleto/zima
 
+## 0.5.0
+
+### Minor Changes
+
+- [#35](https://github.com/alexeikaratai/zimaleto/pull/35) [`1dfd874`](https://github.com/alexeikaratai/zimaleto/commit/1dfd8747ef0efd89ddcdcc5cf47eb6b0b3a11583) Thanks [@alexeikaratai](https://github.com/alexeikaratai)! - Let the cursor stir the snow: the new `pointer` option takes `scatter({ radius })`, and falling flakes near the cursor's path are pushed aside, while a `drift()` it sweeps through is scooped out and its snow thrown up to settle again further on. `radius` is how far the cursor reaches, 60 px by default. It follows pointer moves on the window, so the snow still lets clicks through, and it stays off under reduced motion unless `reducedMotion` is `"ignore"`. Only bundles that import `scatter` pay for it. The wrappers re-export `scatter` and pass `pointer` as a prop or input.
+
+### Patch Changes
+
+- [#36](https://github.com/alexeikaratai/zimaleto/pull/36) [`2368000`](https://github.com/alexeikaratai/zimaleto/commit/2368000f8a3927422f6816fa4e870267c072a2c4) Thanks [@alexeikaratai](https://github.com/alexeikaratai)! - A melting drift stays solid: the snow that lands on it no longer leaves thin dark lines through the drift.
+
 ## 0.4.1
 
 ### Patch Changes
