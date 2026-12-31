@@ -1,5 +1,12 @@
 # @zimaleto/zima-vue
 
+## 0.5.1
+
+### Patch Changes
+
+- Updated dependencies [[`08b123d`](https://github.com/alexeikaratai/zimaleto/commit/08b123dfa2a68d893885ab0d34bd02deb43ad65e)]:
+  - @zimaleto/zima@0.5.1
+
 ## 0.5.0
 
 ### Minor Changes
