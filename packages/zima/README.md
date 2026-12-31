@@ -34,7 +34,7 @@ snow.destroy(); // remove the canvas, observers and listeners
 The `<script>` build puts every export on `window.Zimaleto`:
 
 ```html
-<script src="https://unpkg.com/@zimaleto/zima@0.2"></script>
+<script src="https://unpkg.com/@zimaleto/zima@0.5"></script>
 <script>
     Zimaleto.createSnow({ count: 120 });
 </script>
@@ -134,7 +134,7 @@ The cursor stirs the snow as it moves: falling flakes near its path are pushed a
 | `radius` | `60` | How far the cursor reaches, in CSS px. Falling flakes within it are pushed aside, and settled snow within 40% of it is knocked loose. |
 
 - It follows pointer moves on the whole window, so the canvas still lets clicks through and the page under the snow works as before.
-- The snow it knocks loose isn't lost: it lands again further on, and the drift gets it back.
+- The snow it knocks loose lands again further on, and the drift gets it back. Up to 160 loose flakes fly at a time; snow beyond that, and any still in the air when `update()` is called, is lost.
 - It stays off while the OS asks for reduced motion, unless `reducedMotion` is `"ignore"`.
 - `scatter()` returns plain data, like `drift()`. Only bundles that import it pay for it, about 0.9 KB.
 

@@ -2,8 +2,9 @@ import { COLUMN_WIDTH, GROWTH, MAX_RISE, SCOOP_MARGIN } from "./constants";
 import type { Growth } from "./types";
 
 /**
- * How sheltered a column is, from 0.45 to 1: the share of the snow it gathers and of the depth it holds. Two slow waves,
- * about 360 and 1,090 px long, shape the drift into gentle mounds instead of a flat band, as the lee of the wind would.
+ * How sheltered a column is, from 0.45 to 1: the share of the snow it gathers and of the depth it holds. Two slow
+ * waves, about 360 and 1,090 px long, shape the drift into gentle mounds instead of a flat band, as the lee of the wind
+ * would.
  */
 export function shelterAt(column: number): number {
     return 0.725 + 0.275 * (0.6 * Math.sin(column * 0.07 + 1) + 0.4 * Math.sin(column * 0.023 + 2));
@@ -73,7 +74,8 @@ export function cut(heights: number[], x: number, level: number, radius: number,
         const offset = Math.min(Math.max(x, left), left + COLUMN_WIDTH) - x;
         const reach = radius * radius - offset * offset;
         const height = heights[column] as number;
-        const floor = Math.max(0, level - Math.sqrt(Math.max(0, reach)) - SCOOP_MARGIN);
+        // Beside the circle the root is NaN, but then the column is left alone before the floor is read.
+        const floor = Math.max(0, level - Math.sqrt(reach) - SCOOP_MARGIN);
 
         if (reach > 0 && height > floor) {
             heights[column] = floor;

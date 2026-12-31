@@ -32,7 +32,10 @@ function toReducedMotion(mode: SnowOptions["reducedMotion"]): ReducedMotion {
     return mode === "reduce" || mode === "ignore" ? mode : "static";
 }
 
-/** Fills in defaults and repairs bad input such as negative counts or ranges with min above max. A key set to `undefined` gets its default. */
+/**
+ * Fills in defaults and repairs bad input such as negative counts or ranges with min above max. A key set to
+ * `undefined` gets its default.
+ */
 export function normalizeOptions(options: SnowOptions): Settings {
     const { density } = options;
 

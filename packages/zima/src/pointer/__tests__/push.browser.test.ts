@@ -1,10 +1,16 @@
 import { describe, expect, test } from "vitest";
 import { createFlake } from "../../__tests__/support/flake";
-import { letItCoast, movePointer, startStirring, stirThrough } from "../../__tests__/support/pointer";
+import {
+    letItCoast,
+    movePointer,
+    type PointerPosition,
+    startStirring,
+    stirThrough,
+} from "../../__tests__/support/pointer";
 import type { GroundLayer } from "../../ground";
 
 // A sweep from left to right along y = 60, 40 px in one frame: 2,500 px/s, a brisk move of the mouse.
-const SWEEP: [number, number][] = [
+const SWEEP: PointerPosition[] = [
     [80, 60],
     [120, 60],
 ];

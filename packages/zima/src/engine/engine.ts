@@ -120,7 +120,8 @@ export function createEngine(target: HTMLElement | undefined, initialOptions: Sn
         }
     }
 
-    // Sizes the bitmap to the canvas's CSS size times the pixel ratio, and moves the flakes along when that size changes.
+    // Sizes the bitmap to the canvas's CSS size times the pixel ratio, and moves the flakes along when that size
+    // changes.
     function fitCanvas(): void {
         const nextPixelRatio = Math.min(devicePixelRatio, settings.maxDpr);
         const nextWidth = canvas.clientWidth;

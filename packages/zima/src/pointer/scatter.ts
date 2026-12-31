@@ -34,7 +34,7 @@ function createScatter(canvas: HTMLCanvasElement, settings: Settings, radius: nu
     // What the current sweep throws loose snow into, and how fast the cursor goes, in CSS px per second.
     let sweepBottom = 0;
     let sweepFlakes: Flake[] = [];
-    let sweepRandom: Random = Math.random;
+    let sweepRandom: Random;
     let sweepVelocityX = 0;
     let sweepVelocityY = 0;
 
@@ -159,6 +159,8 @@ function createScatter(canvas: HTMLCanvasElement, settings: Settings, radius: nu
             sweepFlakes = flakes;
             sweepRandom = random;
             context.globalCompositeOperation = "destination-out";
+            // It erases as much as the fill is opaque, and the drift leaves its snow's color, which may be see-through.
+            context.fillStyle = "#000";
 
             for (let index = 1; index <= steps; index += 1) {
                 const x = startX + (dx * index) / steps;
@@ -189,7 +191,7 @@ function createScatter(canvas: HTMLCanvasElement, settings: Settings, radius: nu
             coast(seconds);
 
             if (pointerX !== undefined && (pointerX !== sweptX || pointerY !== sweptY)) {
-                const dx = pointerX - (sweptX ?? pointerX);
+                const dx = pointerX - (sweptX as number);
                 const dy = pointerY - sweptY;
                 const isSweep = sweptX !== undefined && Math.sqrt(dx * dx + dy * dy) < MAX_SWEEP_SPEED * seconds;
 

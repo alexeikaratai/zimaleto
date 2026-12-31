@@ -40,7 +40,9 @@ export function rollFlake(flake: Flake, settings: Settings, random: Random): Fla
     return flake;
 }
 
-/** Creates a flake at a random spot on the canvas, so the first frame looks like snow that has been falling for a while. */
+/**
+ * Creates a flake at a random spot on the canvas, so the first frame looks like snow that has been falling for a while.
+ */
 export function spawnFlake(settings: Settings, random: Random, width: number, height: number): Flake {
     // rollFlake() fills in the rest.
     const position = {

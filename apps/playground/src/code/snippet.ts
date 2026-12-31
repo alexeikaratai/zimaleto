@@ -51,7 +51,9 @@ function componentSnippet(codes: OptionCode[], isFullscreen: boolean, imports: s
     return `${importLine(["Snowfall", ...imports], "react")}\n\n${element}\n`;
 }
 
-/** A prop in a Vue template: kebab-case, a string as a plain attribute, anything else bound with single quotes inside. */
+/**
+ * A prop in a Vue template: kebab-case, a string as a plain attribute, anything else bound with single quotes inside.
+ */
 function vueAttribute({ name, value }: OptionCode): string {
     const attribute = name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 

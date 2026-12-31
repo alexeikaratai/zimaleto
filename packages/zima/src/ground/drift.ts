@@ -66,8 +66,9 @@ function createDrift(initial: DriftGround): GroundLayer {
                     });
                     const sprite = spriteOf(flake);
 
-                    // A flake whose shape isn't ready yet, such as a loading image(), adds its snow without a stamp. It rests on
-                    // the snow it hit, not on the snow it brings, which would leave it hanging over a lower neighbor.
+                    // A flake whose shape isn't ready yet, such as a loading image(), adds its snow without a stamp. It
+                    // rests on the snow it hit, not on the snow it brings, which would leave it hanging over a lower
+                    // neighbor.
                     if (sprite) {
                         picture.stamp(sprite, flake, x, surface + flake.radius * STAMP_LIFT);
                     }

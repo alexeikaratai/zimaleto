@@ -1,15 +1,15 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { INITIAL_OPTIONS } from "../../options";
-import { PointerSection } from "../PointerSection";
+import { CursorSection } from "../CursorSection";
 
 afterEach(cleanup);
 
-describe("<PointerSection>", () => {
+describe("<CursorSection>", () => {
     test("lets the cursor stir the snow", () => {
         const handleOptionsChange = vi.fn();
         render(
-            <PointerSection
+            <CursorSection
                 options={INITIAL_OPTIONS}
                 onOptionsChange={handleOptionsChange}
             />,
@@ -23,7 +23,7 @@ describe("<PointerSection>", () => {
     test("changes the reach", () => {
         const handleOptionsChange = vi.fn();
         render(
-            <PointerSection
+            <CursorSection
                 options={INITIAL_OPTIONS}
                 onOptionsChange={handleOptionsChange}
             />,
