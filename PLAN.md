@@ -24,21 +24,21 @@ Snow piling up on page elements (M12; M8 covers the bottom of the canvas), scrol
 
 ## 2. Tech stack
 
-Versions are the latest on the public npm registry as of 2026-12-15 and are never copied from other projects. All peer ranges are compatible. A package added later is installed at its latest version.
+Versions are the latest on the public npm registry as of 2027-01-02 and are never copied from other projects. All peer ranges are compatible. A package added later is installed at its latest version.
 
 | Area | Tool | Version | Notes |
 |---|---|---|---|
 | Runtime (dev) | Node via nvm | **26.13.x LTS** | `.nvmrc` = `26` |
-| Package manager | pnpm workspaces | 12.29.x | `packageManager` field pins it; `catalog:` keeps shared versions in one place |
+| Package manager | pnpm workspaces | 12.31.x | `packageManager` field pins it; `catalog:` keeps shared versions in one place |
 | Monorepo orchestration | Turborepo | 2.11.x | task graph + local cache |
-| Language | TypeScript | 7.0.x | native compiler; used for type-checking only. 7.0 ships no JS API; nothing in this stack needs one, but Angular's compiler does, so the Angular wrapper and its example use 6.0 (§12) |
+| Language | TypeScript | 7.1.x | native compiler; used for type-checking only. It doesn't ship TypeScript 6's JS API (7.1 adds a new one); nothing in this stack needs it, but Angular's compiler does, so the Angular wrapper and its example use 6.0 (§12) |
 | Library build | tsdown (Rolldown) | 0.23.x | successor of tsup; supports TS 7; declarations generated via `isolatedDeclarations` (oxc) |
 | UI | React / React DOM | 19.3.x | wrapper peer: `^19` |
 | UI | Vue | 3.5.x | wrapper peer: `^3.5` |
-| UI | Angular | 22.3.x | wrapper peer: `^21.0.0 \|\| ^22.0.0`; built by `@angular/build:library`, tested through Analog's Vite plugin 3.1.x, on TypeScript 6.0 (§12) |
+| UI | Angular | 22.3.x | wrapper peer: `^21.0.0 \|\| ^22.0.0`; built by `@angular/build:library`, tested through Analog's Vite plugin 3.2.x, on TypeScript 6.0 (§12) |
 | Types | @types/react / @types/react-dom / @types/node | 19.3.x / 19.3.x / 26.6.x | React ships without types; Node types are for the `dist` tests, which read the built files |
 | Build checks | acorn | 8.19.x | the `dist` tests parse each build as ES2020 (§4) |
-| Playground | Vite + @vitejs/plugin-react | 8.4.x / 6.3.x | also deployed as the demo on GitHub Pages |
+| Playground | Vite + @vitejs/plugin-react | 8.4.x / 6.4.x | also deployed as the demo on GitHub Pages |
 | Playground: share link | zod (`zod/mini`) | 4.6.x | checks the values a share link brings in; only the playground uses it |
 | Example app | Next.js | 16.5.x | the App Router example; `next build` type-checks with TypeScript 7 |
 | Example app: Vue | @vitejs/plugin-vue | 6.1.x | compiles the Vue example's single-file component |
