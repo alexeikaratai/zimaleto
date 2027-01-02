@@ -1,5 +1,11 @@
 # @zimaleto/zima
 
+## 0.5.1
+
+### Patch Changes
+
+- [#38](https://github.com/alexeikaratai/zimaleto/pull/38) [`08b123d`](https://github.com/alexeikaratai/zimaleto/commit/08b123dfa2a68d893885ab0d34bd02deb43ad65e) Thanks [@alexeikaratai](https://github.com/alexeikaratai)! - The cursor clears a drift of a see-through color, such as `rgba(255, 255, 255, 0.8)`, as fully as an opaque one, instead of leaving a faint bowl where it dug.
+
 ## 0.5.0
 
 ### Minor Changes
