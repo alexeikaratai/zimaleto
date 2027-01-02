@@ -419,7 +419,6 @@ The Vue wrapper (M9) follows the same rules; how it differs is in §12.
   - Transitive dependencies can't come from git or URLs (`blockExoticSubdeps`).
   - Install scripts run only for packages in `allowBuilds`, which is empty (`strictDepBuilds`).
   - Installing fails when a package loses the trusted publisher or provenance that its earlier versions had (`trustPolicy: no-downgrade`).
-  - `overrides` moves glob and minimatch under js-beautify, which Vue Test Utils uses, to their fixed majors, because js-beautify 2.0.3 pins versions with advisories that Dependabot can't update.
   - Dependabot updates the action pins monthly.
 - **Library.** No `eval`, `new Function` or HTML sinks, so it runs under a strict CSP. `<Snowfall>` doesn't accept `children` or `dangerouslySetInnerHTML`.
 - **Residual risk.** The release app can write to the repo. If a dependency of the Version PR or Tag release jobs were compromised, it could open and merge a PR that passes the checks, because a lone owner can't be required to approve their own PRs. npm releases would still need the owner's 2FA approval.

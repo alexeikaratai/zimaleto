@@ -41,12 +41,6 @@ catalogs:
     angular:
         typescript: ~6.0.3
 
-# js-beautify 2.0.3, which @vue/test-utils depends on, pins glob 13 and editorconfig 3 with minimatch 10, all with
-# advisories that Dependabot can't fix. These move them to the fixed majors until js-beautify updates.
-overrides:
-    js-beautify>glob: ^14.0.6
-    editorconfig>minimatch: ^11.0.8
-
 # Analog's Vite plugin requires typescript without declaring it, so it would get the repo's TypeScript 7, which has
 # no JS API. As a peer it gets the TypeScript 6 of the package that uses it.
 packageExtensions:
