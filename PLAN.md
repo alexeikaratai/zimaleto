@@ -2,7 +2,7 @@
 
 > Tiny, zero-dependency canvas snowfall. Framework-agnostic TypeScript core + thin framework wrappers (React, Vue and Angular).
 
-Status: **0.4.0 released**, with M9 · Vue since 0.3.0 and M10 · Angular since 0.4.0 (§12); M11 · Cursor is merged and goes out in 0.5.0 (§11) · Last updated: 2026-12-30 · Repo: [alexeikaratai/zimaleto](https://github.com/alexeikaratai/zimaleto) · npm: `@zimaleto/*`
+Status: **0.5.1 released**, with M9 · Vue since 0.3.0 and M10 · Angular since 0.4.0 (§12), and M11 · Cursor since 0.5.0 (§11) · Last updated: 2027-01-02 · Repo: [alexeikaratai/zimaleto](https://github.com/alexeikaratai/zimaleto) · npm: `@zimaleto/*`
 
 Working rules and code style: [CLAUDE.md](CLAUDE.md).
 
