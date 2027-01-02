@@ -9,7 +9,7 @@
     },
     "dependencies": {
         "@zimaleto/zima-react": "workspace:^",
-        "next": "^16.5.1",
+        "next": "^16.5.3",
         "react": "catalog:",
         "react-dom": "catalog:"
     },
